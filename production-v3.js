@@ -1,88 +1,24 @@
 (() => {
   const ready = (fn) => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn, {once:true}) : fn();
   ready(() => {
-    // Final public copy cleanup: remove stale price/review language from the rendered page.
     const replacements = [
-      [/clear starting prices/gi,'custom quotes for every order'],
-      [/starting prices?/gi,'custom quotes'],
-      [/latest tray prices/gi,'latest tray options'],
-      [/pickup pricing/gi,'pickup details'],
-      [/prices? shown/gi,'menu details shown'],
-      [/final pricing/gi,'final custom quote'],
-      [/custom price/gi,'custom quote'],
-      [/verified customer reviews are coming soon\.?/gi,'Read genuine customer feedback on Google.'],
-      [/we only publish genuine customer feedback with permission\.[^]*?appear here\./gi,'Read genuine customer feedback on Google and share your own experience after a completed order.']
+      [/clear starting prices/gi,'custom quotes for every order'],[/starting prices?/gi,'custom quotes'],[/latest tray prices/gi,'latest tray options'],[/pickup pricing/gi,'pickup details'],[/prices? shown/gi,'menu details shown'],[/final pricing/gi,'final custom quote'],[/custom price/gi,'custom quote'],[/verified customer reviews are coming soon\.?/gi,'Read genuine customer feedback on Google.'],[/we only publish genuine customer feedback with permission\.[^]*?appear here\./gi,'Read genuine customer feedback on Google and share your own experience after a completed order.']
     ];
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    const nodes = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), nodes=[];
     while (walker.nextNode()) nodes.push(walker.currentNode);
-    nodes.forEach(node => {
-      const parent = node.parentElement;
-      if (!parent || ['SCRIPT','STYLE'].includes(parent.tagName)) return;
-      let text = node.nodeValue || '';
-      replacements.forEach(([rx,value]) => { text = text.replace(rx,value); });
-      text = text.replace(/from\s*\$[\d,.]+/gi,'Call for quote').replace(/\$[\d,.]+(?:\s*[-–]\s*\$?[\d,.]+)?/g,'Call for quote');
-      node.nodeValue = text;
-    });
+    nodes.forEach(node=>{const p=node.parentElement;if(!p||['SCRIPT','STYLE'].includes(p.tagName))return;let t=node.nodeValue||'';replacements.forEach(([r,v])=>t=t.replace(r,v));t=t.replace(/from\s*\$[\d,.]+/gi,'Call for quote').replace(/\$[\d,.]+(?:\s*[-–]\s*\$?[\d,.]+)?/g,'Call for quote');node.nodeValue=t;});
+    document.querySelectorAll('.price,.package-price,.ceviche-price strong').forEach(el=>{el.textContent='Call for quote';el.classList.add('quote-only-price')});
 
-    document.querySelectorAll('.price,.package-price,.ceviche-price strong').forEach(el => {
-      el.textContent = 'Call for quote';
-      el.classList.add('quote-only-price');
-    });
+    const ad=document.querySelector('.abarcalyst-ad');
+    if(ad){const badge=ad.querySelector('.ab-badge'),status=ad.querySelector('.ab-status'),wordmark=ad.querySelector('.ab-wordmark'),tagline=ad.querySelector('.ab-tagline'),heading=ad.querySelector('h2'),paras=[...ad.querySelectorAll('.ab-copy p')],pills=ad.querySelector('.ab-pills'),disc=ad.querySelector('.ab-disclaimer');if(badge)badge.textContent='ABARCALYST • Early Access Preview';if(status)status.textContent='Soft-launch build in progress';if(wordmark)wordmark.textContent='ABARCALYST';if(tagline)tagline.textContent='ONE WORLD. TRUSTED COMMERCE.';if(heading)heading.textContent='Trust-first commerce for a worldwide marketplace.';if(paras[0])paras[0].textContent='Buy, sell, rent, hire, work, request and discover opportunities through a worldwide live-map experience, with protected commerce features enabled only where the required trust, wallet and support rails are ready.';if(paras[1])paras[1].textContent='Bladimir Abarca and Fatima Trinidad Abarca built ABARCALYST to help people turn trust into opportunity.';if(pills)pills.innerHTML='<span>Buy</span><span>Sell</span><span>Rent</span><span>Hire</span><span>Work</span><span>Request</span><span>Tasks</span><span>Worldwide Live Map</span><span>USDC on Solana</span>';if(disc)disc.textContent='Early Access preview. Worldwide browsing and posting are being built broadly; protected transaction features are capability-gated and may not be available in every location.';const ex=ad.querySelector('.ab-cta'),wa=ad.querySelector('.ab-waitlist');if(ex){ex.href='https://abarcalyst.com';ex.textContent='Explore ABARCALYST →'}if(wa){wa.href='https://abarcalyst.com/?v=early-access-funnel';wa.textContent='Join Early Access →'}}
 
-    // Refresh ABARCALYST promo without removing the existing commercial/video.
-    const ad = document.querySelector('.abarcalyst-ad');
-    if (ad) {
-      const badge = ad.querySelector('.ab-badge');
-      const status = ad.querySelector('.ab-status');
-      const wordmark = ad.querySelector('.ab-wordmark');
-      const tagline = ad.querySelector('.ab-tagline');
-      const heading = ad.querySelector('h2');
-      const paragraphs = [...ad.querySelectorAll('.ab-copy p')];
-      const pills = ad.querySelector('.ab-pills');
-      const disclaimer = ad.querySelector('.ab-disclaimer');
-      if (badge) badge.textContent = 'ABARCALYST • Early Access Preview';
-      if (status) status.textContent = 'Soft-launch build in progress';
-      if (wordmark) wordmark.textContent = 'ABARCALYST';
-      if (tagline) tagline.textContent = 'ONE WORLD. TRUSTED COMMERCE.';
-      if (heading) heading.textContent = 'Trust-first commerce for a worldwide marketplace.';
-      if (paragraphs[0]) paragraphs[0].textContent = 'Buy, sell, rent, hire, work, request and discover opportunities through a worldwide live-map experience, with protected commerce features enabled only where the required trust, wallet and support rails are ready.';
-      if (paragraphs[1]) paragraphs[1].textContent = 'Bladimir Abarca and Fatima Trinidad Abarca built ABARCALYST to help people turn trust into opportunity.';
-      if (pills) pills.innerHTML = '<span>Buy</span><span>Sell</span><span>Rent</span><span>Hire</span><span>Work</span><span>Request</span><span>Tasks</span><span>Worldwide Live Map</span><span>USDC on Solana</span>';
-      if (disclaimer) disclaimer.textContent = 'Early Access preview. Worldwide browsing and posting are being built broadly; protected transaction features are capability-gated and may not be available in every location.';
-      const explore = ad.querySelector('.ab-cta');
-      const wait = ad.querySelector('.ab-waitlist');
-      if (explore) { explore.href='https://abarcalyst.com'; explore.textContent='Explore ABARCALYST →'; }
-      if (wait) { wait.href='https://abarcalyst.com/?v=early-access-funnel'; wait.textContent='Join Early Access →'; }
-    }
+    const footer=document.querySelector('footer');if(footer&&!footer.querySelector('.ops-link')){const a=document.createElement('a');a.className='ops-link';a.href='/admin.html';a.textContent='Staff Order Console';a.setAttribute('rel','nofollow');footer.appendChild(a)}
 
-    // Add a clear operations-console link without exposing any customer data.
-    const footer = document.querySelector('footer');
-    if (footer && !footer.querySelector('.ops-link')) {
-      const link = document.createElement('a');
-      link.className = 'ops-link';
-      link.href = '/admin.html';
-      link.textContent = 'Staff Order Console';
-      link.setAttribute('rel','nofollow');
-      footer.appendChild(link);
-    }
-
-    // Add structured request IDs to quote submissions so staff can track requests consistently.
-    const form = document.getElementById('form');
-    if (form && !form.dataset.v3RequestId) {
-      const makeId = () => {
-        const d = new Date();
-        const ymd = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
-        const tail = Math.random().toString(36).slice(2,6).toUpperCase();
-        return `DD-${ymd}-${tail}`;
-      };
-      form.dataset.v3RequestId = makeId();
-      const note = form.querySelector('.form-note');
-      if (note) note.textContent = `Request ID ${form.dataset.v3RequestId} • Sending this form prepares a text or email; it is not a confirmed booking.`;
-      const originalSubmit = form.onsubmit;
-      form.addEventListener('submit', () => {
-        form.dataset.v3RequestId = form.dataset.v3RequestId || makeId();
-      }, {capture:true});
+    const form=document.getElementById('form');
+    if(form){const makeId=()=>{const d=new Date(),ymd=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;return`DD-${ymd}-${Math.random().toString(36).slice(2,6).toUpperCase()}`};form.dataset.v3RequestId=form.dataset.v3RequestId||makeId();const note=form.querySelector('.form-note');if(note)note.textContent=`Request ID ${form.dataset.v3RequestId} • Sending this request prepares a message; it is not a confirmed booking.`;
+      const build=()=>{const f=new FormData(form),id=form.dataset.v3RequestId||makeId();return {id,body:[`DELlCIAS DANIEL CATERING REQUEST`, `Request ID: ${id}`, '', `Name: ${f.get('name')||''}`, `Event: ${f.get('event')||''}`, `Date: ${f.get('date')||''}`, `Guests: ${f.get('guests')||''}`, `Location: ${f.get('location')||''}`, `Service: ${f.get('service')||'Not specified'}`, `Menu / special request: ${f.get('menu_interest')||'Not specified'}`, `Details: ${f.get('details')||''}`, '', 'This is a request only. Final availability and booking are confirmed directly by Delicias Daniel.'].join('\n')};};
+      form.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();if(!form.reportValidity())return;const r=build();location.href=`sms:18186908693?&body=${encodeURIComponent(r.body)}`},{capture:true});
+      const email=document.getElementById('email-quote');if(email)email.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();if(!form.reportValidity())return;const r=build();location.href=`mailto:deliciasdanielcatering@gmail.com?subject=${encodeURIComponent(`DD REQUEST ${r.id}`)}&body=${encodeURIComponent(r.body)}`},{capture:true});
     }
   });
 })();
