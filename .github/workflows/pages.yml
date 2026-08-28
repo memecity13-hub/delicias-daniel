@@ -91,6 +91,20 @@ jobs:
           page.write_text(html,encoding='utf-8')
           PY
 
+      - name: Add staff console V4
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          page=Path('admin.html')
+          if page.exists():
+              html=page.read_text(encoding='utf-8')
+              css='<link rel="stylesheet" href="/console-v4.css">'
+              js='<script src="/console-v4.js" defer></script>'
+              if css not in html: html=html.replace('</head>',f'  {css}\n</head>')
+              if js not in html: html=html.replace('</body>',f'  {js}\n</body>')
+              page.write_text(html,encoding='utf-8')
+          PY
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
