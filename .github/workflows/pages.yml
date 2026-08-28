@@ -46,7 +46,7 @@ jobs:
           page.write_text(html,encoding='utf-8')
           PY
 
-      - name: Normalize public quote language
+      - name: Normalize public and crawler-visible copy
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -54,19 +54,27 @@ jobs:
           page=Path('index.html'); html=page.read_text(encoding='utf-8')
           html=re.sub(r'from\s*\$[\d,.]+','Call for quote',html,flags=re.I)
           html=re.sub(r'\$[\d,.]+(?:\s*[-–]\s*\$?[\d,.]+)?','Call for quote',html)
-          replacements={
+          pairs={
             'Clear starting prices.':'Custom quotes for every order.',
-            'clear starting prices':'custom quotes for every order',
             'Starting-price policy:':'Custom-order quote policy:',
-            'starting prices':'custom quotes','Starting prices':'Custom quotes',
-            'pickup pricing':'pickup details','Pickup pricing':'Pickup details',
-            'final pricing':'final custom quote','Final pricing':'Final custom quote',
-            'Prices shown':'Menu details shown','prices shown':'menu details shown',
-            'latest tray prices':'latest tray options',
             'Verified customer reviews are coming soon.':'Read genuine customer feedback on Google.',
-            'Call or send the quote form with your date, location, guest count, and food ideas. Delicias Daniel will confirm availability and a custom price.':'Call or send the quote form with your date, location, guest count, and food ideas. Delicias Daniel will confirm availability and provide a custom quote.'
+            'Call or send the quote form with your date, location, guest count, and food ideas. Delicias Daniel will confirm availability and a custom price.':'Call or send the quote form with your date, location, guest count, and food ideas. Delicias Daniel will confirm availability and provide a custom quote.',
+            'No. Pickup pricing is shown on the menu. Delivery, setup, staffing, rentals, and other event services are quoted separately.':'Pickup, delivery, setup, staffing, rentals, and other event services are confirmed in your custom quote.',
+            'Featured technology preview':'ABARCALYST • Early Access Preview',
+            'App under construction':'Soft-launch build in progress',
+            'A marketplace in development':'Worldwide marketplace in development',
+            'A new world of trusted commerce is taking shape.':'Trust-first commerce for a worldwide marketplace.',
+            'ABARCALYST is being built for people to buy, sell, rent, hire, find services, and coordinate real-world opportunities with commitment, proof, and greater confidence.':'Buy, sell, rent, hire, work, request and discover opportunities through a worldwide live-map experience, with protected commerce features enabled only where the required trust, wallet and support rails are ready.',
+            '<span>Buy</span><span>Sell</span><span>Rent</span><span>Hire</span><span>Services</span><span>USDC</span>':'<span>Buy</span><span>Sell</span><span>Rent</span><span>Hire</span><span>Work</span><span>Request</span><span>Tasks</span><span>Worldwide Live Map</span><span>USDC on Solana</span>',
+            'Join the waitlist →':'Join Early Access →',
+            'Early preview: the app is under construction. Features and availability may change.':'Early Access preview. Worldwide browsing and posting are being built broadly; protected transaction features are capability-gated and may not be available in every location.'
           }
-          for old,new in replacements.items(): html=html.replace(old,new)
+          for old,new in pairs.items(): html=html.replace(old,new)
+          html=re.sub(r'latest tray prices', 'latest tray options', html, flags=re.I)
+          html=re.sub(r'starting prices?', 'custom quotes', html, flags=re.I)
+          html=re.sub(r'pickup pricing', 'pickup details', html, flags=re.I)
+          html=re.sub(r'final pricing', 'final custom quote', html, flags=re.I)
+          html=re.sub(r'prices? shown', 'menu details shown', html, flags=re.I)
           page.write_text(html,encoding='utf-8')
           PY
 
