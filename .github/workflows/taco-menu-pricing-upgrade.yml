@@ -38,7 +38,7 @@ jobs:
           const groups = Function('"use strict";' + catalog + '\nreturn foodGroups;')();
           const home = fs.readFileSync('index.html','utf8');
           assert.deepEqual(groups.map(group => group.title[0]),
-            ['Tacos','Pupusas','Drinks','Desserts','Sides & salsas','More entrées']);
+            ['Tacos','Pupusas','Drinks','Desserts','Sides & salsas','More entrées','Salads & vegetables','Preparation requests','Toppings & condiments']);
           for (const group of groups) {
             assert.ok(group.items.length > 0);
             for (const row of [group.title, group.note, ...group.items]) {
@@ -48,9 +48,15 @@ jobs:
             for (let lang = 0; lang < 3; lang++)
               assert.equal(new Set(group.items.map(row => row[lang])).size,group.items.length);
           }
+          const count = groups.flatMap(group => group.items).length;
+          assert.ok(count >= 96);
+          for (const page of [home, ...['es','hy'].map(lang => fs.readFileSync(lang+'/index.html','utf8'))]) {
+            assert.equal([...page.matchAll(/data-dish="/g)].length,count);
+            for (const hours of ['2h','3h','4h','5h','night']) assert.ok(page.includes('value="'+hours+'"'));
+          }
           const client = fs.readFileSync('fiesta/catering.js','utf8');
-          assert.ok(!/party packages|taco fiesta|pupusa party|data-pick="6"|\b(20|30|40) (tacos|pupusas|hamburgers|guests)|pickup|delivery/i.test(home + client + catalog));
-          for (const label of ['2 hours','3 hours','All night','flat rate','cooking table']) assert.ok(home.includes(label),label);
+          assert.ok(!/party packages|taco fiesta|pupusa party|fiesta pack|\b(20|30|40) (tacos|pupusas|hamburgers|guests)|pickup|delivery/i.test(home + client + catalog));
+          for (const label of ['2 hours','3 hours','4 hours','5 hours','All night','flat rate','cooking table','meat selection','id="food-search"','Delicias-Daniel-Menu.pdf']) assert.ok(home.includes(label),label);
           for (const locale of ['es','hy']) assert.ok(fs.readFileSync(locale+'/index.html','utf8').includes('lang="'+locale+'"'));
           for (const key of ['name','event','date','guests','location','service','start','end','details'])
             assert.ok(home.includes('name="' + key + '"'),key);

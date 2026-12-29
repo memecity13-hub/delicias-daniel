@@ -116,35 +116,93 @@ function updateChosen(){
  $('.cartlink').hidden=!selected.size;
  $('.cartlink').textContent=t('Review my menu','Revisar mi menú','Դիտել իմ մենյուն')+' ('+selected.size+')';
 }
+const search=$('#food-search'), groupSelect=$('#group-select'), mine=$('#mine');
+const order=[0,1,5,4,6,2,3,7,8];
+const fold=s=>s.normalize('NFD').replace(/\p{M}+/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const choicesList=all('[data-dish]').map(el=>{
+ const key=el.dataset.dish,cb=el.querySelector('input');
+ cb.onchange=()=>{
+  if(cb.checked)selected.add(key);else selected.delete(key);
+  updateChosen(); markSelected();
+  if(mine.getAttribute('aria-pressed')==='true'){
+   const next=checkboxAfter(el);
+   if(!selected.size)chooseGroup(group);else render(false);
+   (next||$('#picktitle')).focus({preventScroll:true});
+  }
+ };
+ return {el,key,cb,index:Number(el.dataset.group),find:fold(food(key).join(' '))};
+});
+function checkboxAfter(el){
+ const items=choicesList.filter(d=>!d.el.hidden);
+ const pos=items.findIndex(d=>d.el===el);
+ return (items[pos+1]||items[pos-1])?.cb;
+}
+function markSelected(){
+ mine.hidden=!selected.size;
+ search.placeholder=selected.size?t("Search","Buscar","Փնտրել"):search.dataset["p"+langs[lang]];
+ $('#nchosen').textContent=String(selected.size);
+ for(const b of buttons.children){
+  const n=choicesList.filter(row=>row.index===Number(b.dataset.category)&&selected.has(row.key)).length;
+  b.lastElementChild.textContent=n?String(n):'';
+  b.lastElementChild.hidden=!n;
+ }
+}
+function render(scroll=true){
+ const term=fold(search.value),words=term.split(' ');
+ const review=mine.getAttribute('aria-pressed')==='true';
+ const active=term||review?-1:group;
+ let count=0;
+ for(const row of choicesList){
+  const show=review?selected.has(row.key):term?words.every(w=>row.find.includes(w)):row.index===group;
+  row.el.hidden=!show;
+  row.cb.checked=selected.has(row.key);
+  if(show)count++;
+ }
+ const g=foodGroups[group];
+ $('#pickgroup').textContent=review?t('Your menu','Tu menú','Ձեր մենյուն'):term?
+  (count?t('Matches','Resultados','Արդյունքներ')+' ('+count+')':t('No matches','Sin resultados','Արդյունք չկա')):g.title[lang];
+ const note=review?t('Uncheck anything you’d like to remove.','Desmarca lo que quieras quitar.','Հեռացնելու համար հանեք նշումը։'):
+  term?(count?'':t('Try “chicken” or “pollo”, or pick a category.','Prueba con “pollo” o “queso”, o elige una categoría.','Փնտրեք «հավ» կամ «պանիր» կամ ընտրեք բաժինը։')):g.note[lang];
+ $('#groupnote').textContent=note;
+ $('#groupnote').hidden=!note;
+ for(const b of buttons.children)b.setAttribute('aria-pressed',String(Number(b.dataset.category)===active));
+ groupSelect.value=String(active);
+ markSelected();
+ if(scroll)$('.pickarea').scrollTop=0;
+}
 function chooseGroup(i){
- group=i;const data=foodGroups[i];
- $('#groupnote').textContent=data.note[lang];choices.replaceChildren();
- [...buttons.children].forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
- data.items.forEach((item,j)=>{
-  const label=document.createElement('label'),cb=document.createElement('input'),name=document.createElement('span');
-  const key=i+'.'+j;
-  cb.type='checkbox';cb.checked=selected.has(key);
-  cb.onchange=()=>{if(cb.checked)selected.add(key);else selected.delete(key);updateChosen()};
-  name.textContent=item[lang];
-  label.append(cb,name);choices.append(label);
- });
- $('.pickarea').scrollTop=0;
+ group=i;search.value='';mine.setAttribute('aria-pressed','false');render();
 }
 function pick(i){
- buttons.replaceChildren();
- foodGroups.forEach((g,n)=>{
-  const b=document.createElement('button');b.type='button';b.textContent=g.title[lang];b.onclick=()=>chooseGroup(n);buttons.append(b)
- });
+ buttons.replaceChildren();groupSelect.replaceChildren();
+ let option=new Option(t('Choose a category','Elige una categoría','Ընտրեք բաժինը'),'-1');
+ option.disabled=true;groupSelect.add(option);
+ for(const n of order){
+  const title=foodGroups[n].title[lang];
+  const b=document.createElement('button'),name=document.createElement('span'),num=document.createElement('b');
+  b.type='button';b.dataset.category=String(n);name.textContent=title;
+  b.append(name,num);b.onclick=()=>chooseGroup(n);buttons.append(b);
+  groupSelect.add(new Option(title,String(n)));
+ }
  chooseGroup(i);$('#picker').showModal();
- buttons.children[i].focus({preventScroll:true});
- buttons.children[i].scrollIntoView({block:'nearest'});
+ $('#picktitle').setAttribute('tabindex','-1');
+ $('#picktitle').focus({preventScroll:true});
+ buttons.querySelector('[aria-pressed="true"]')?.scrollIntoView({block:'nearest'});
 }
+groupSelect.onchange=()=>{if(groupSelect.value!=='-1')chooseGroup(Number(groupSelect.value))};
+search.oninput=()=>{mine.setAttribute('aria-pressed','false');render()};
+mine.onclick=()=>{
+ const on=mine.getAttribute('aria-pressed')==='true';
+ search.value='';mine.setAttribute('aria-pressed',String(!on));render();
+};
+
+
 all('[data-pick]').forEach(el=>el.onclick=()=>pick(el.closest('form')?group:+el.dataset.pick));
 $('#toquote').onclick=()=>{$('#picker').close();location.hash='quote';$('#quote').scrollIntoView();field('name').focus({preventScroll:true})};
 all('[data-occasion]').forEach(el=>el.onclick=()=>{field('event').value=el.dataset.occasion});
 let flexibleEnd=field('end').value;
 function serviceChange(){
- const value=field('service').value, fixed=value==='2h'||value==='3h';
+ const value=field('service').value, fixed=/^[2345]h$/.test(value);
  const start=field('start').value,end=field('end');
  if(fixed){
    if(!end.readOnly)flexibleEnd=end.value;
@@ -200,7 +258,7 @@ function buildDraft(){
  add('Menu','Menú',menu.join(', ')||t('Please suggest a menu','Agradecería sugerencias','Խնդրում եմ առաջարկել մենյու'));
  const ends=to?t('End ','Fin ','Ավարտ ')+to+(from&&to<from?t(' next day',' del día siguiente',' հաջորդ օրը'):''):'';
  add('Details','Detalles',[lang===2?service.textContent:'',ends,val('details')].filter(Boolean).join(' · '));
- lines.push('',t('Please confirm availability and quote a flat rate for our guest count.','¿Tienen la fecha disponible? ¿Cuál sería la tarifa fija para este número de invitados?','Խնդրում եմ հաստատել հասանելիությունն ու նշել մեր խմբի հաստատուն գինը։'));
+ lines.push('',t('Can you confirm availability and quote a flat rate for our group, hours and menu?','¿Tienen la fecha disponible? ¿Cuál sería la tarifa fija según nuestros invitados, horario y menú?','Խնդրում եմ հաստատել հասանելիությունը և նշել գինը՝ ըստ հյուրերի թվի, ժամերի ու մենյուի։'));
  return lines.join('\n');
 }
 request.onsubmit=e=>{
