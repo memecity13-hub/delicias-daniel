@@ -51,9 +51,14 @@ jobs:
           for (const key of ['name','event','date','guests','location','service','start','end','details'])
             assert.ok(home.includes('name="' + key + '"'),key);
           assert.ok(home.includes('href="tel:+18186908693"'));
-          assert.ok(home.includes('href="mailto:deliciasdanielcatering@gmail.com"'));
+          assert.ok(home.includes('href="sms:+18186908693"'));
+          assert.ok(!/mailto:|@gmail\.com/i.test(home + fs.readFileSync('fiesta/catering.js','utf8')));
+          for (const str of ['Deposit required','Anniversary','All-night staffing','id="prints"', 'id="abarcalyst-video"', 'abarcalyst.com/?v=early-access-funnel'])
+            assert.ok(home.includes(str),str);
+          for (const asset of ['card-front','card-back','flyer','event-night','event-night-sm','wedding-service'])
+            assert.ok(fs.statSync('fiesta/'+asset+'.webp').size > 0);
           const localFiles = [...home.matchAll(/(?:src|srcset|href)="\/((?:fiesta|areas|services)\/[^"]+)"/g)];
           assert.ok(localFiles.length > 0);
-          for (const [,file] of localFiles) assert.ok(fs.statSync(file).size > 0, file);
+          for (const [,file] of localFiles) assert.ok(fs.statSync(file.split("?")[0]).size > 0, file);
           console.log('Verified', groups.flatMap(group => group.items).length, 'choices and all three languages.');
           NODE

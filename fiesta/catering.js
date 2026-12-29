@@ -41,7 +41,7 @@ function setLanguage(l) {
  lang=langs.indexOf(l);
  document.documentElement.lang=l;
  $('#lang-code').textContent=['EN','ES','ՀԱՅ'][lang];
- document.title=t('Taco & Pupusa Catering in Los Angeles','Taquizas y pupusas para eventos en Los Ángeles','Տակո և պուպուսա Լոս Անջելեսում')+' | Delicias Daniel Catering';
+ document.title=t('Los Angeles Event Catering | Tacos & Pupusas','Taquizas y pupusas para eventos en Los Ángeles','Տակո և պուպուսա Լոս Անջելեսում')+' | Delicias Daniel Catering';
  all('[data-es]').forEach(el=>{if(!el.dataset.en)el.dataset.en=el.textContent;el.textContent=el.dataset[l]});
  all('[data-aes]').forEach(el=>{if(!el.dataset.aen)el.dataset.aen=el.getAttribute('aria-label');el.setAttribute('aria-label',el.dataset['a'+l])});
  all('[data-pes]').forEach(el=>{if(!el.dataset.pen)el.dataset.pen=el.placeholder;el.placeholder=el.dataset['p'+l]});
@@ -57,7 +57,7 @@ function showShot(n){
  let frame=$('.scenes picture[data-slide-image="'+shot+'"]');
  if(!frame){
    frame=document.createElement('picture');frame.dataset.slideImage=String(shot);
-   const name=['hero','pupusas','celebration'][shot];
+   const name=['event-night','pupusas','celebration'][shot];
    frame.innerHTML='<source media="(max-width:740px)" srcset="/fiesta/'+name+'-sm.webp"><img src="/fiesta/'+name+'.webp" alt="">';
    $('.scenes').append(frame);
  }
@@ -97,18 +97,15 @@ function showPhoto(n){
 all('[data-photo]').forEach(el=>el.onclick=()=>showPhoto(+el.dataset.photo));
 $('#backphoto').onclick=()=>showPhoto(photo-1);
 $('#nextphoto').onclick=()=>showPhoto(photo+1);
-function video(ad) {
- const player=$('#player'), prefix='https://deliciasdaniel.com/media/';
- $('#partnerlinks').hidden=!ad;
- $('#videotitle').textContent=ad?'ABARCALYST':t('Making fish ceviche','Ceviche de pescado','Ձկան սևիչե');
- player.poster=prefix+(ad?'abarcalyst-commercial-poster.webp':'delicias-ceviche-still.webp');
- player.src=ad?prefix+'abarcalyst-commercial-1080p.mp4':$('#watch').dataset.movie;
+$('#watch').onclick=()=>{
+ const player=$('#player');
+ $('#videotitle').textContent=t('Making fish ceviche','Ceviche de pescado','Ձկան սևիչե');
+ player.poster='https://deliciasdaniel.com/media/delicias-ceviche-still.webp';
+ player.src=$('#watch').dataset.movie;
  $('#video').showModal();
  player.play().catch(()=>{});
-}
+};
 $('#video').addEventListener('close',()=>{$('#player').pause()});
-$('.partner').onclick=()=>video(true);
-$('#watch').onclick=()=>video(false);
 function updateChosen(){
  $('#qty').textContent=selected.size?'('+selected.size+')':'';
  const chosen=$('#chosen');chosen.replaceChildren();
@@ -151,7 +148,7 @@ $('#toquote').onclick=()=>{$('#picker').close();location.hash='quote';$('#quote'
 all('[data-occasion]').forEach(el=>el.onclick=()=>{field('event').value=el.dataset.occasion});
 $('#staffed').onclick=()=>{field('service').value='0';serviceChange()};
 function serviceChange(){
- const s=+field('service').value, windowed=s===0||s===1;
+ const s=+field('service').value, windowed=s===0||s===1||s===5;
  $('#endwrap').hidden=!windowed;field('end').disabled=!windowed;
  $('#startlabel').textContent=windowed?t('Service starts','Inicio del servicio','Սկիզբ'):s===2?t('Pickup time','Hora de recogida','Վերցնելու ժամ'):s===3?t('Delivery time','Hora de entrega','Առաքման ժամ'):t('Preferred time','Hora preferida','Նախընտրելի ժամ');
  $('#timing').hidden=!windowed;
@@ -197,17 +194,15 @@ request.onsubmit=e=>{
  const body=buildDraft(), encoded=encodeURIComponent(body);
  $('#draft').textContent=body;$('#feedback').textContent='';
  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- $('#sms').href='sms:+18186908693'+(ios?'&':'?')+'body='+encoded;
- $('#email').href='mailto:deliciasdanielcatering@gmail.com?subject='+encodeURIComponent('DD REQUEST '+requestId)+'&body='+encoded;
  const lengthy=encoded.length>1650;
- $('.messagebox .duo').hidden=lengthy;
- if(lengthy)$('#feedback').textContent=t('This message is long. Copy it above and paste it into an email to ','Este mensaje es largo. Cópialo y pégalo en un correo a ','Պատճենեք երկար հաղորդագրությունը և էլ․ փոստով ուղարկեք ')+ 'deliciasdanielcatering@gmail.com';
+ $('#sms').href='sms:+18186908693'+(lengthy?'':(ios?'&':'?')+'body='+encoded);
+ if(lengthy)$('#feedback').textContent=t('Long message. Copy the text first, then paste it into your messaging app.','Mensaje largo. Copia el texto y pégalo en tu aplicación de mensajes.','Տեքստը երկար է։ Նախ պատճենեք և տեղադրեք հաղորդագրության հավելվածում։');
  $('#review').showModal();$('#review').scrollTop=0;
 };
 $('#copy').onclick=async()=>{
  try{
   await navigator.clipboard.writeText($('#draft').textContent);
-  $('#feedback').textContent=t('Request copied.','Solicitud copiada.','Հարցումը պատճենված է։')+($('.messagebox .duo').hidden?' · deliciasdanielcatering@gmail.com':'');
+  $('#feedback').textContent=t('Request copied.','Solicitud copiada.','Հարցումը պատճենված է։');
  }catch{
   const range=document.createRange();range.selectNodeContents($('#draft'));
   const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
@@ -218,10 +213,182 @@ let saved;try{saved=localStorage.getItem('ddLang')}catch{}
 const qs=new URLSearchParams(location.search);
 const startArea=qs.get('area');
 if(['Van Nuys','Burbank','Reseda','Sherman Oaks','North Hollywood'].includes(startArea)&&!field('location').value)field('location').value=startArea;
-if(qs.get('event')==='birthday')field('event').value='3';
+const types=new Map([['birthday','3'],['wedding','1'],['quinceanera','2'],['anniversary','9'],['corporate','4'],['party','5']]);
+if(types.has(qs.get('event')))field('event').value=types.get(qs.get('event'));
 setLanguage(langs.includes(saved)?saved:'en');
 if(qs.get('dish')==='tacos'||qs.get('dish')==='pupusas'){
  pick(qs.get('dish')==='tacos'?0:1);
  history.replaceState(null,'',location.pathname+'#menu');
 }
+})();
+
+
+;(() => {
+ 'use strict';
+ const root = document.getElementById('prints');
+ if (!root) return;
+ const $ = s => root.querySelector(s);
+ const previews = [...root.querySelectorAll('.print-item')];
+ const dialog = $('#prints-view'), scroll = $('#prints-scroll'), zoom = $('#prints-zoom');
+ const caption = $('#prints-caption'), counter = $('.prints-controls span');
+ let index = 0;
+ const scale = (el, width) => el.style.setProperty('--fit', width / Number(el.dataset.width));
+ function fit() {
+   const sheet = scroll.firstElementChild;
+   if (!dialog.open || !sheet) return;
+   const maxHeight = Number.parseFloat(getComputedStyle(scroll).maxHeight);
+   const height = sheet.classList.contains('print-flyer') ? 1410 : 600;
+   const natural = Number(sheet.dataset.width);
+   const magnified = sheet.classList.contains('zoomed');
+   const width = magnified ? natural : Math.min(scroll.clientWidth, natural * maxHeight / height);
+   sheet.style.width = width + 'px';
+   scale(sheet, sheet.getBoundingClientRect().width);
+   if (!magnified) scroll.scrollTo(0, 0);
+ }
+ const observer = 'ResizeObserver' in window && new ResizeObserver(entries => {
+   for (const e of entries) {
+     if (e.target === scroll) fit();
+     else scale(e.target, e.contentRect.width);
+   }
+ });
+ const sizePreviews = () => previews.forEach(button => {
+   const piece = button.firstElementChild;
+   scale(piece, parseFloat(getComputedStyle(piece).width));
+   if (observer) observer.observe(piece);
+ });
+ sizePreviews();
+ if (observer) observer.observe(scroll);
+ else window.addEventListener('resize', sizePreviews);
+ window.addEventListener('resize', fit);
+ function show(i) {
+   index = (i + previews.length) % previews.length;
+   const button = previews[index];
+   const piece = button.firstElementChild.cloneNode(true);
+   piece.firstElementChild.loading = 'eager';
+   const title = button.getAttribute('aria-label');
+   piece.firstElementChild.alt = 'Delicias Daniel Catering • ' + title + ' • (818) 690-8693';
+   caption.textContent = title;
+   counter.textContent = (index + 1) + ' / ' + previews.length;
+   zoom.setAttribute('aria-pressed','false');
+   scroll.replaceChildren(piece);
+   if (!dialog.open) dialog.showModal();
+   fit();
+ }
+ previews.forEach((button,i) => button.addEventListener('click', () => show(i)));
+ $('#prints-close').addEventListener('click', () => dialog.close());
+ dialog.addEventListener('close', () => scroll.replaceChildren());
+ $('.prints-controls button:first-child').addEventListener('click', () => show(index - 1));
+ $('.prints-controls button:last-child').addEventListener('click', () => show(index + 1));
+ dialog.addEventListener('keydown', e => {
+   if (zoom.getAttribute('aria-pressed') === 'true') return;
+   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+     e.preventDefault();
+     show(index + (e.key === 'ArrowLeft' ? -1 : 1));
+   }
+ });
+ zoom.addEventListener('click', () => {
+   const active = scroll.firstElementChild.classList.toggle('zoomed');
+   zoom.setAttribute('aria-pressed',String(active));
+   fit();
+   if (active) scroll.scrollLeft = (scroll.scrollWidth - scroll.clientWidth) / 2;
+ });
+ scroll.addEventListener('click', () => {
+   if (zoom.getAttribute('aria-pressed') === 'true') zoom.click();
+ });
+ const message = $('#prints-status'), fallback = $('#prints-link');
+ const t = (en,es,hy) => ({ en,es,hy }[document.documentElement.lang] || en);
+ $('#prints-share').addEventListener('click', async () => {
+   message.textContent = '';
+   fallback.hidden = true;
+   const url = fallback.value;
+   if (navigator.share) {
+     try {
+       await navigator.share({ title:'Delicias Daniel Catering', text:'Delicias Daniel Catering • (818) 690-8693', url });
+       return;
+     } catch (error) {
+       if (error.name === 'AbortError') return;
+     }
+   }
+   try {
+     await navigator.clipboard.writeText(url);
+     message.textContent = t('Card link copied.','Enlace de la tarjeta copiado.','Այցեքարտի հղումը պատճենված է։');
+   } catch {
+     message.textContent = t('Copy this link to share our card.','Copia el enlace para compartir nuestra tarjeta.','Պատճենեք հղումը՝ մեր այցեքարտը տարածելու համար։');
+     fallback.hidden = false;
+     fallback.select();
+   }
+ });
+})();
+
+;(() => {
+  const video = document.getElementById('abarcalyst-video');
+  if (!video) return;
+  const container = video.closest('.ab-video');
+  const controls = container.querySelector('.ab-controls');
+  const play = document.getElementById('abarcalyst-play');
+  const sound = document.getElementById('abarcalyst-sound');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let inView = false;
+  let userPaused = false;
+  let failed = false;
+  video.muted = true;
+  video.controls = false;
+  controls.hidden = false;
+  function sync() {
+    controls.classList.toggle('playing', !video.paused);
+    controls.classList.toggle('audible', !video.muted && video.volume > 0);
+  }
+  function start() {
+    if (failed) return;
+    if (!video.hasAttribute('src')) video.src = video.dataset.movie;
+    video.play().catch(sync);
+  }
+  function visiblePlayback() {
+    if (!inView || document.hidden) {
+      video.pause();
+      video.muted = true;
+      return;
+    }
+    if (!userPaused && !reduce.matches && !navigator.connection?.saveData) start();
+  }
+  play.onclick = () => {
+    userPaused = !video.paused;
+    if (userPaused) video.pause();
+    else start();
+  };
+  sound.onclick = () => {
+    if (!video.volume) video.volume = 1;
+    video.muted = !video.muted;
+    if (!video.muted && video.paused && !userPaused) start();
+  };
+  ['play', 'pause', 'volumechange'].forEach(name => video.addEventListener(name, sync));
+  video.addEventListener('error', () => {
+    if (failed) return;
+    failed = true;
+    controls.hidden = true;
+    const fallback = document.createElement('a');
+    fallback.className = 'ab-source';
+    fallback.href = video.dataset.movie;
+    fallback.textContent = 'ABARCALYST · MP4';
+    container.append(fallback);
+  });
+  document.addEventListener('visibilitychange', visiblePlayback);
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      const last = entries[entries.length - 1];
+      inView = last.isIntersecting && last.intersectionRatio >= 0.12;
+      visiblePlayback();
+    }, { threshold: [0, 0.12] });
+    observer.observe(video);
+  } else {
+    const check = () => {
+      const rect = video.getBoundingClientRect();
+      const onscreen = rect.bottom > 0 && rect.top < innerHeight;
+      if (onscreen !== inView) { inView = onscreen; visiblePlayback(); }
+    };
+    window.addEventListener('scroll', check, {passive:true});
+    window.addEventListener('resize', check);
+    check();
+  }
+  sync();
 })();

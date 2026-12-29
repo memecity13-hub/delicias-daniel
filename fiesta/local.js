@@ -28,7 +28,11 @@ function setLanguage(l) {
 
  all('[data-es]').forEach(el=>{if(!el.dataset.en)el.dataset.en=el.textContent;el.textContent=el.dataset[l]});
  all('[data-aes]').forEach(el=>{if(!el.dataset.aen)el.dataset.aen=el.getAttribute('aria-label');el.setAttribute('aria-label',el.dataset['a'+l])});
- all('[data-pes]').forEach(el=>{if(!el.dataset.pen)el.dataset.pen=el.placeholder;el.placeholder=el.dataset['p'+l]});
+ all('[data-image-es]').forEach(el=>{
+  if(!el.dataset.imageEn)el.dataset.imageEn=el.alt;
+  el.alt=[el.dataset.imageEn,el.dataset.imageEs,el.dataset.imageHy][lang];
+ });
+ document.title=$('main h1').textContent+' | Delicias Daniel Catering';
  all('[data-locale]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.locale===l)));
  
 }
@@ -37,5 +41,7 @@ all('[data-locale]').forEach(el=>el.onclick=()=>{
  try{localStorage.setItem('ddLang',el.dataset.locale)}catch{}
 });
 
-try{setLanguage(localStorage.getItem('ddLang')||'en')}catch{}
+let preferred;
+try{preferred=localStorage.getItem('ddLang')}catch{}
+setLanguage(langs.includes(preferred)?preferred:'en');
 })();
