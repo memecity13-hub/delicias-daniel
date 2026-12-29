@@ -2,9 +2,9 @@ const foodGroups = [
   {
     title: ['Tacos', 'Tacos', 'Տակոներ'],
     note: [
-      'Ask about a taquiza or trays of 20 or 30 tacos. Choose up to two fillings for a tray of 30.',
-      'Pide una taquiza o charolas de 20 o 30 tacos. Para la de 30, elige hasta dos rellenos.',
-      'Հարցրեք տեղում պատրաստվող տակոների կամ 20 ու 30 հատանոց սկուտեղների մասին։ 30 տակոյի համար ընտրեք մինչև երկու տեսակի միջուկ։'
+      'We bring our cooking table and make tacos on site. Pick your fillings, from sizzling carne asada to grilled vegetables.',
+      'Llevamos nuestra mesa de cocina y preparamos los tacos en tu evento. Elige tus favoritos, desde carne asada recién hecha hasta verduras a la parrilla.',
+      'Մեր խոհանոցային սեղանը բերում ենք ձեզ մոտ և տեղում պատրաստում տակոները։ Ընտրեք միջուկները՝ խորոված տավարի մսից մինչև բանջարեղեն։'
     ],
     items: [
       ['Carne asada tacos', 'Tacos de asada', 'Խորոված տավարի մսով տակոներ'],
@@ -22,9 +22,9 @@ const foodGroups = [
   {
     title: ['Pupusas', 'Pupusas', 'Պուպուսաներ'],
     note: [
-      'Packs of 20 or 30 with curtido and salsa roja. Pick up to three fillings for a pack of 30.',
-      'Paquetes de 20 o 30 con curtido y salsa roja. Elige hasta tres rellenos para el de 30.',
-      '20 կամ 30 պուպուսա՝ կուրտիդոյով ու կարմիր սալսայով։ 30 հատի համար ընտրեք մինչև երեք տեսակի միջուկ։'
+      'Choose your fillings for pupusas hot off the griddle with tangy curtido and salsa roja. Ask about all-night service.',
+      'Elige los rellenos para tus pupusas recién salidas del comal, con curtido y salsa roja. Pregunta por el servicio de toda la noche.',
+      'Ընտրեք միջուկները։ Պուպուսաները մատուցում ենք տաք՝ թթվաշ կուրտիդոյով ու կարմիր սալսայով։ Հարցրեք նաև ամբողջ գիշեր սպասարկելու մասին։'
     ],
     items: [
       ['Chicharrón pupusas', 'Pupusas de chicharrón', 'Չիչարոնով պուպուսաներ'],
@@ -37,9 +37,9 @@ const foodGroups = [
   {
     title: ['Drinks', 'Bebidas', 'Ըմպելիքներ'],
     note: [
-      'Aguas frescas by the gallon or in 3-gallon batches. Ask about 2 or 5 gallons of hot drinks.',
-      'Aguas frescas de 1 o 3 galones. Pregunta por las bebidas calientes de 2 o 5 galones.',
-      'Զովացուցիչ ըմպելիքները՝ 1 կամ 3 գալոնով։ Հարցրեք նաև 2 կամ 5 գալոն տաք ըմպելիք պատվիրելու մասին։'
+      'Cool off with hibiscus or tamarind agua fresca. For a late-night celebration, add warm champurrado.',
+      'Refresca a tus invitados con agua de jamaica o de tamarindo. Si la fiesta sigue hasta tarde, agrega champurrado calientito.',
+      'Հյուրերին առաջարկեք հիբիսկուսով կամ թամարինդով զովացուցիչ ըմպելիք։ Եթե տոնը մինչև ուշ է տևելու, ավելացրեք նաև տաք չամպուրադո։'
     ],
     items: [
       ['Horchata', 'Horchata', 'Օրչատա'],
@@ -56,23 +56,22 @@ const foodGroups = [
   {
     title: ['Desserts', 'Postres', 'Աղանդեր'],
     note: [
-      'Pair a tray of 20 cinnamon-sugar churros with café de olla, or finish with fresh fruit.',
-      'Acompaña una charola de 20 churros con café de olla o cierra con fruta fresca.',
-      '20 դարչինով ու շաքարով չուրոյի հետ ընտրեք մեքսիկական սուրճ կամ ճաշն ավարտեք թարմ մրգերով։'
+      'Pair cinnamon-sugar churros with café de olla, or finish the evening with creamy flan and fresh fruit.',
+      'Prueba los churros de azúcar y canela con café de olla o cierra la noche con flan cremoso y fruta fresca.',
+      'Դարչինով ու շաքարով չուրոների հետ ընտրեք մեքսիկական սուրճ կամ երեկոն ավարտեք նուրբ ֆլանով ու թարմ մրգերով։'
     ],
     items: [
       ['Cinnamon-sugar churros', 'Churros con azúcar y canela', 'Դարչինով ու շաքարով չուրոներ'],
       ['Flan', 'Flan', 'Ֆլան'],
-      ['Fruit platter', 'Charola de fruta', 'Մրգի սկուտեղ'],
-      ['Fruit cups', 'Vasitos de fruta', 'Մրգեր բաժակներով']
+      ['Fresh fruit', 'Fruta fresca', 'Թարմ մրգեր']
     ]
   },
   {
     title: ['Sides & salsas', 'Guarniciones y salsas', 'Խավարտներ և սալսաներ'],
     note: [
-      'A half tray of rice, beans or fries serves about 10–12 guests. A full tray serves about 20–25.',
-      'Media charola de arroz, frijoles o papas fritas rinde para unas 10 a 12 personas. Una completa, para 20 a 25.',
-      'Բրնձի, լոբու կամ ֆրիի կես սկուտեղը մոտ 10–12 հոգու համար է, ամբողջը՝ 20–25։'
+      'Round out your taquiza with Mexican rice, beans and esquites. Choose salsas from mild tomato to fiery salsa roja.',
+      'Completa tu taquiza con arroz mexicano, frijoles y esquites. Elige tus salsas, desde la de tomate suave hasta la roja bien picante.',
+      'Տակոների հետ ընտրեք մեքսիկական բրինձ, լոբի ու էսկիտես։ Ավելացրեք սալսաներ՝ լոլիկի մեղմ սալսայից մինչև կծու կարմիրը։'
     ],
     items: [
       ['Mexican rice', 'Arroz mexicano', 'Մեքսիկական բրինձ'],
@@ -89,10 +88,10 @@ const foodGroups = [
       ['Onion', 'Cebolla', 'Սոխ'],
       ['Cilantro', 'Cilantro', 'Համեմ'],
       ['Jalapeños', 'Jalapeños', 'Խալապենյո պղպեղ'],
-      ['Esquites (20 or 30 cups)', 'Esquites (20 o 30 vasos)', 'Էսկիտես (20 կամ 30 բաժակ)'],
+      ['Esquites (Mexican street corn)', 'Esquites', 'Էսկիտես (մեքսիկական եգիպտացորեն)'],
       ['Elotes on the cob', 'Elotes enteros', 'Ամբողջական եգիպտացորեն'],
       ['French fries', 'Papas fritas', 'Կարտոֆիլ ֆրի'],
-      ['Vegetable tray', 'Charola de verduras', 'Բանջարեղենի սկուտեղ'],
+      ['Fresh vegetables', 'Verduras frescas', 'Թարմ բանջարեղեն'],
       ['Lettuce salad', 'Ensalada de lechuga', 'Հազարով աղցան'],
       ['Caesar salad', 'Ensalada César', 'Կեսար աղցան'],
       ['Mexican Caesar salad', 'Ensalada César mexicana', 'Մեքսիկական Կեսար աղցան'],
@@ -103,44 +102,29 @@ const foodGroups = [
   {
     title: ['More entrées', 'Más platillos', 'Այլ ուտեստներ'],
     note: [
-      'Mix trays and individual portions. Ask about fillings, dressings and condiments for your group.',
-      'Combina charolas y porciones individuales. Pregunta por rellenos, aderezos y condimentos para tu evento.',
-      'Համադրեք մեծ սկուտեղներն ու առանձին բաժինները։ Հարցրեք միջուկների, սոուսների և համեմունքների մասին։'
+      'Add Salvadoran tamales, garlic shrimp skewers or a family favorite. Tell us about special requests when you call or text.',
+      'Agrega tamales salvadoreños, brochetas de camarón al ajo o el platillo favorito de tu familia. Si tienes algún pedido especial, llámanos o mándanos un mensaje.',
+      'Ավելացրեք սալվադորական տամալներ, սխտորով ծովախեցգետնի շամփուրներ կամ ձեր ընտանիքի սիրելի ուտեստը։ Հատուկ ցանկությունների դեպքում զանգեք կամ գրեք մեզ։'
     ],
     items: [
-      ['Salvadoran tamales (12)', 'Tamales salvadoreños (12)', 'Սալվադորական տամալներ (12)'],
-      ['Mexican tamales (12)', 'Tamales mexicanos (12)', 'Մեքսիկական տամալներ (12)'],
-      ['Pan con pollo (10 or 20)', 'Panes con pollo (10 o 20)', 'Հավով սենդվիչներ (10 կամ 20)'],
+      ['Salvadoran tamales', 'Tamales salvadoreños', 'Սալվադորական տամալներ'],
+      ['Mexican tamales', 'Tamales mexicanos', 'Մեքսիկական տամալներ'],
+      ['Pan con pollo', 'Panes con pollo', 'Հավով սենդվիչներ'],
       ['Fish ceviche', 'Ceviche de pescado', 'Ձկան սևիչե'],
       ['Shrimp ceviche', 'Ceviche de camarón', 'Ծովախեցգետնի սևիչե'],
       ['Garlic shrimp skewers', 'Brochetas de camarón al ajo', 'Սխտորով ծովախեցգետնի շամփուրներ'],
       ['Beef skewers', 'Brochetas de res', 'Տավարի մսով շամփուրներ'],
       ['Cheese enchiladas', 'Enchiladas de queso', 'Պանրով էնչիլադաներ'],
       ['Chicken enchiladas', 'Enchiladas de pollo', 'Հավով էնչիլադաներ'],
-      ['Cheese quesadillas (20 halves)', 'Quesadillas de queso (20 mitades)', 'Պանրով կեսադիլիաներ (20 կես)'],
-      ['Chicken quesadillas (20 halves)', 'Quesadillas de pollo (20 mitades)', 'Հավով կեսադիլիաներ (20 կես)'],
+      ['Cheese quesadillas', 'Quesadillas de queso', 'Պանրով կեսադիլիաներ'],
+      ['Chicken quesadillas', 'Quesadillas de pollo', 'Հավով կեսադիլիաներ'],
       ['Chiles rellenos', 'Chiles rellenos', 'Լցոնած պղպեղներ'],
       ['Rolled taquitos', 'Taquitos enrollados', 'Փաթաթած տակիտոներ'],
       ['Flautas', 'Flautas', 'Ֆլաուտաներ'],
       ['Crispy tacos dorados', 'Tacos dorados', 'Խրթխրթան տակոներ'],
-      ['Hamburgers (20 or 30)', 'Hamburguesas (20 o 30)', 'Համբուրգերներ (20 կամ 30)'],
-      ['Cheeseburgers (20 or 30)', 'Hamburguesas con queso (20 o 30)', 'Չիզբուրգերներ (20 կամ 30)'],
-      ['Burgers & fries (20 or 30)', 'Hamburguesas con papas (20 o 30)', 'Բուրգերներ ֆրիով (20 կամ 30)'],
+      ['Hamburgers', 'Hamburguesas', 'Համբուրգերներ'],
+      ['Cheeseburgers', 'Hamburguesas con queso', 'Չիզբուրգերներ'],
       ['Hot dogs', 'Hot dogs', 'Հոթ դոգեր']
-    ]
-  },
-  {
-    title: ['Party packages', 'Paquetes para fiestas', 'Խնջույքի փաթեթներ'],
-    note: [
-      'Each package is for about 20 guests. Ask about adjusting portions for your guest count and service hours.',
-      'Cada paquete rinde para unas 20 personas. Pregunta cómo ajustar las porciones al número de invitados y a la duración del servicio.',
-      'Յուրաքանչյուր փաթեթ նախատեսված է մոտ 20 հյուրի համար։ Հարցրեք՝ ինչպես հարմարեցնել բաժինները հյուրերի թվին ու սպասարկման տևողությանը։'
-    ],
-    items: [
-      ['Taco Fiesta', 'Taco Fiesta', 'Taco Fiesta'],
-      ['Pupusa Party', 'Pupusa Party', 'Pupusa Party'],
-      ['Burger Party', 'Burger Party', 'Burger Party'],
-      ['Kids Party', 'Kids Party', 'Kids Party']
     ]
   }
 ];

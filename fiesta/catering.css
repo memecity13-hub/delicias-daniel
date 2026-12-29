@@ -178,7 +178,7 @@ dialog h2{font-size:clamp(1.7rem,3.1vw,2.55rem)}
 #choices label:has(:checked){background:#ffedcf;border-color:#db8e21}
 #choices input{width:20px;min-height:20px;height:20px;accent-color:var(--deep);margin:0;flex-shrink:0}
 #choices small{display:block;font-weight:400;font-size:.93rem;margin-top:6px;line-height:1.45;color:var(--grey)}
-#choices.bundles{grid-template-columns:1fr}
+
 .messagebox{padding:0 30px 28px}
 #draft{padding:18px;font:1rem/1.55 DM,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--canvas);border-radius:15px;border:1px solid var(--line)}
 .copyline{margin-top:10px}
@@ -725,3 +725,20 @@ form p.message-intro{text-align:left}
 }
 @media(max-width:500px){.abarcalyst-ad .ab-actions a{width:100%}.abarcalyst-ad .ab-controls span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}.abarcalyst-ad .ab-controls button{width:44px;justify-content:center;padding:0}}
 @media(forced-colors:active){.abarcalyst-ad .ab-wordmark{color:CanvasText}}
+
+/* On-site duration options and the automatic end time */
+#endwrap input[readonly]{background-color:#f9f1df;color:#563b28}
+#timing{font-size:.93rem}
+#request .fields label{min-width:0}
+#request input[type=time]{min-width:0}
+#events .service .over{flex-wrap:wrap}
+.pitch .intro{max-width:24em}
+#real-food-gallery h2{max-width:12.5em}
+@media(min-width:741px) and (max-width:1079px){.pitch .intro{max-width:19.5em}}
+@media(max-width:740px){.pitch .intro{max-width:min(99%,390px)}.pitch .reserve{font-size:.875rem}}
+@media(max-width:370px){.pitch .reserve{font-size:.82rem}}
+@media(max-width:540px){#request .fields label{font-size:.94rem}.pitch .intro{font-size:1rem}}
+
+.lang-pages{display:flex;gap:24px;margin:0 0 22px;font-size:.95rem}
+.lang-pages a{text-decoration:underline;text-underline-offset:4px}
+#events .service h2 em{white-space:normal}

@@ -24,6 +24,12 @@ function setLanguage(l) {
  if(!langs.includes(l))return;
  lang=langs.indexOf(l);
  document.documentElement.lang=l;
+ all('a[href]').forEach(link=>{
+   const path=link.dataset.homePath||link.getAttribute('href');
+   if(!/^\/(?:[?#]|$)/.test(path))return;
+   link.dataset.homePath=path;
+   link.setAttribute('href',(l==='en'?'/':'/'+l+'/')+path.slice(1));
+ });
  $('#lang-code').textContent=['EN','ES','ՀԱՅ'][lang];
 
  all('[data-es]').forEach(el=>{if(!el.dataset.en)el.dataset.en=el.textContent;el.textContent=el.dataset[l]});

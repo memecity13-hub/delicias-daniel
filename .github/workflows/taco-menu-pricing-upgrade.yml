@@ -6,6 +6,8 @@ on:
       - 'index.html'
       - 'fiesta/**'
       - 'areas/**'
+      - 'es/**'
+      - 'hy/**'
       - 'services/**'
       - '.github/workflows/taco-menu-pricing-upgrade.yml'
   workflow_dispatch:
@@ -36,7 +38,7 @@ jobs:
           const groups = Function('"use strict";' + catalog + '\nreturn foodGroups;')();
           const home = fs.readFileSync('index.html','utf8');
           assert.deepEqual(groups.map(group => group.title[0]),
-            ['Tacos','Pupusas','Drinks','Desserts','Sides & salsas','More entrées','Party packages']);
+            ['Tacos','Pupusas','Drinks','Desserts','Sides & salsas','More entrées']);
           for (const group of groups) {
             assert.ok(group.items.length > 0);
             for (const row of [group.title, group.note, ...group.items]) {
@@ -46,14 +48,16 @@ jobs:
             for (let lang = 0; lang < 3; lang++)
               assert.equal(new Set(group.items.map(row => row[lang])).size,group.items.length);
           }
-          assert.deepEqual(groups[6].items.map(item => item[0]),
-            ['Taco Fiesta','Pupusa Party','Burger Party','Kids Party']);
+          const client = fs.readFileSync('fiesta/catering.js','utf8');
+          assert.ok(!/party packages|taco fiesta|pupusa party|data-pick="6"|\b(20|30|40) (tacos|pupusas|hamburgers|guests)|pickup|delivery/i.test(home + client + catalog));
+          for (const label of ['2 hours','3 hours','All night','flat rate','cooking table']) assert.ok(home.includes(label),label);
+          for (const locale of ['es','hy']) assert.ok(fs.readFileSync(locale+'/index.html','utf8').includes('lang="'+locale+'"'));
           for (const key of ['name','event','date','guests','location','service','start','end','details'])
             assert.ok(home.includes('name="' + key + '"'),key);
           assert.ok(home.includes('href="tel:+18186908693"'));
           assert.ok(home.includes('href="sms:+18186908693"'));
           assert.ok(!/mailto:|@gmail\.com/i.test(home + fs.readFileSync('fiesta/catering.js','utf8')));
-          for (const str of ['Deposit required','Anniversary','All-night staffing','id="prints"', 'id="abarcalyst-video"', 'abarcalyst.com/?v=early-access-funnel'])
+          for (const str of ['Deposit required','Anniversary','id="prints"', 'id="abarcalyst-video"', 'abarcalyst.com/?v=early-access-funnel'])
             assert.ok(home.includes(str),str);
           for (const asset of ['card-front','card-back','flyer','event-night','event-night-sm','wedding-service'])
             assert.ok(fs.statSync('fiesta/'+asset+'.webp').size > 0);

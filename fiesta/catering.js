@@ -7,12 +7,6 @@ let lang=0, shot=0, group=0, photo=0, requestId='', identity='';
 const t=(...strings)=>strings[lang], selected=new Set();
 const food=key=>{const [g,i]=key.split('.');return foodGroups[g].items[i]};
 const buttons=$('#categories'), choices=$('#choices');
-const labels = [
- ['40 tacos, half trays of rice and beans, chips, red and green salsa, limes and a gallon of agua fresca.','40 tacos, media charola de arroz y otra de frijoles, totopos, salsa roja y verde, limones y un galón de agua fresca.','40 տակո, կեսական սկուտեղ բրինձ և լոբի, չիպսեր, երկու սալսա, լայմ և մեկ գալոն զովացուցիչ ըմպելիք։'],
- ['40 pupusas, half trays of rice and beans, curtido, salsa roja and a gallon of agua fresca.','40 pupusas, media charola de arroz y otra de frijoles, curtido, salsa roja y un galón de agua fresca.','40 պուպուսա, կեսական սկուտեղ բրինձ և լոբի, կուրտիդո, կարմիր սալսա և մեկ գալոն զովացուցիչ ըմպելիք։'],
- ['20 hamburgers or cheeseburgers, a tray of fries, condiments and a gallon of lemonade.','20 hamburguesas con o sin queso, una charola de papas fritas, condimentos y un galón de limonada.','20 համբուրգեր կամ չիզբուրգեր, մեկ սկուտեղ ֆրի, համեմունքներ և մեկ գալոն լիմոնադ։'],
- ['20 junior hamburgers, a tray of fries, condiments and a gallon of lemonade.','20 hamburguesas infantiles, una charola de papas fritas, condimentos y un galón de limonada.','20 փոքր համբուրգեր, մեկ սկուտեղ ֆրի, համեմունքներ և մեկ գալոն լիմոնադ։']
-];
 const photos=[
  [73,'Golden taquitos','Taquitos dorados','Ոսկեգույն տակիտոներ'],[72,'Fish ceviche','Ceviche de pescado','Ձկան սևիչե'],[74,'Enchiladas','Enchiladas','Էնչիլադաներ'],[85,'Fresh vegetables','Verduras frescas','Թարմ բանջարեղեն'],
  [70,'Mexican rice','Arroz mexicano','Մեքսիկական բրինձ'],[71,'Ceviche','Ceviche','Սևիչե'],[75,'Salsa roja','Salsa roja','Կարմիր սալսա'],[87,'Rolled taquitos','Taquitos enrollados','Տակիտոներ'],[89,'Trays of taquitos','Charolas de taquitos','Տակիտոներ սկուտեղներով'],[88,'Vegetable prep','Verduras cortadas','Բանջարեղեն'],[79,'Tomatoes','Tomates','Լոլիկներ'],[80,'Onion prep','Cebollas','Սոխ'],[90,'House sauces','Salsas de la casa','Սոուսներ'],[91,'Fresh salsa','Salsa fresca','Թարմ սալսա'],[92,'Red salsa','Salsa roja','Կարմիր սալսա']
@@ -41,7 +35,7 @@ function setLanguage(l) {
  lang=langs.indexOf(l);
  document.documentElement.lang=l;
  $('#lang-code').textContent=['EN','ES','ՀԱՅ'][lang];
- document.title=t('Los Angeles Event Catering | Tacos & Pupusas','Taquizas y pupusas para eventos en Los Ángeles','Տակո և պուպուսա Լոս Անջելեսում')+' | Delicias Daniel Catering';
+ document.title={"en": "Taco & Pupusa Catering for Los Angeles Events | Delicias Daniel", "es": "Taquizas y pupusas para fiestas en Los Ángeles | Delicias Daniel", "hy": "Տակո և պուպուսա միջոցառումների համար Լոս Անջելեսում | Delicias Daniel"}[l];
  all('[data-es]').forEach(el=>{if(!el.dataset.en)el.dataset.en=el.textContent;el.textContent=el.dataset[l]});
  all('[data-aes]').forEach(el=>{if(!el.dataset.aen)el.dataset.aen=el.getAttribute('aria-label');el.setAttribute('aria-label',el.dataset['a'+l])});
  all('[data-pes]').forEach(el=>{if(!el.dataset.pen)el.dataset.pen=el.placeholder;el.placeholder=el.dataset['p'+l]});
@@ -50,6 +44,9 @@ function setLanguage(l) {
 }
 all('[data-locale]').forEach(el=>el.onclick=()=>{
  setLanguage(el.dataset.locale);toggle(language,false);language.focus();
+ const path=lang===0?'/':'/'+langs[lang]+'/';
+ history.replaceState(null,'',path+location.search+location.hash);
+ $('#prints-link').value='https://deliciasdaniel.com'+path+'#prints';
  try{localStorage.setItem('ddLang',el.dataset.locale)}catch{}
 });
 function showShot(n){
@@ -121,7 +118,7 @@ function updateChosen(){
 }
 function chooseGroup(i){
  group=i;const data=foodGroups[i];
- $('#groupnote').textContent=data.note[lang];choices.replaceChildren();choices.classList.toggle('bundles',i===6);
+ $('#groupnote').textContent=data.note[lang];choices.replaceChildren();
  [...buttons.children].forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
  data.items.forEach((item,j)=>{
   const label=document.createElement('label'),cb=document.createElement('input'),name=document.createElement('span');
@@ -129,7 +126,6 @@ function chooseGroup(i){
   cb.type='checkbox';cb.checked=selected.has(key);
   cb.onchange=()=>{if(cb.checked)selected.add(key);else selected.delete(key);updateChosen()};
   name.textContent=item[lang];
-  if(i===6){const info=document.createElement('small');info.textContent=labels[j][lang];name.append(info)}
   label.append(cb,name);choices.append(label);
  });
  $('.pickarea').scrollTop=0;
@@ -146,14 +142,32 @@ function pick(i){
 all('[data-pick]').forEach(el=>el.onclick=()=>pick(el.closest('form')?group:+el.dataset.pick));
 $('#toquote').onclick=()=>{$('#picker').close();location.hash='quote';$('#quote').scrollIntoView();field('name').focus({preventScroll:true})};
 all('[data-occasion]').forEach(el=>el.onclick=()=>{field('event').value=el.dataset.occasion});
-$('#staffed').onclick=()=>{field('service').value='0';serviceChange()};
+let flexibleEnd=field('end').value;
 function serviceChange(){
- const s=+field('service').value, windowed=s===0||s===1||s===5;
- $('#endwrap').hidden=!windowed;field('end').disabled=!windowed;
- $('#startlabel').textContent=windowed?t('Service starts','Inicio del servicio','Սկիզբ'):s===2?t('Pickup time','Hora de recogida','Վերցնելու ժամ'):s===3?t('Delivery time','Hora de entrega','Առաքման ժամ'):t('Preferred time','Hora preferida','Նախընտրելի ժամ');
- $('#timing').hidden=!windowed;
+ const value=field('service').value, fixed=value==='2h'||value==='3h';
+ const start=field('start').value,end=field('end');
+ if(fixed){
+   if(!end.readOnly)flexibleEnd=end.value;
+   end.readOnly=true;
+   if(start){
+     const [h,m]=start.split(':');
+     end.value=String((Number(h)+Number(value[0]))%24).padStart(2,'0')+':'+m;
+   }else end.value='';
+ }else if(end.readOnly){
+   end.readOnly=false;
+   end.value=flexibleEnd;
+ }
+ const nextDay=start&&end.value&&end.value<start;
+ const timing=fixed?t('Choose a start time and we’ll calculate the end time.','Elige la hora de inicio y calcularemos la de salida.','Ընտրեք սկիզբը, և մենք կհաշվենք ավարտի ժամը։'):
+  t('Times are optional. An earlier end time means the next day.','Las horas son opcionales. Si el fin es más temprano, será al día siguiente.','Ժամերը պարտադիր չեն։ Ավելի վաղ ավարտի ժամը նշանակում է հաջորդ օր։');
+ $('#timing').textContent=t('Los Angeles time. ','Hora de Los Ángeles. ','Լոս Անջելեսի ժամանակով։ ')+(nextDay?t('Your service ends the next day.','El servicio termina al día siguiente.','Սպասարկումն ավարտվում է հաջորդ օրը։'):timing);
+ validate();
 }
-field('service').onchange=()=>{serviceChange();validate()};
+for(const name of ['start','end','service']){
+ field(name).addEventListener('input',serviceChange);
+ field(name).addEventListener('change',serviceChange);
+}
+window.addEventListener('pageshow',serviceChange);
 function laDate(){
  const d=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
  return ['year','month','day'].map(k=>d.find(part=>part.type===k).value).join('-');
@@ -179,14 +193,14 @@ function buildDraft(){
  add('Event type','Evento',field('event').selectedOptions[0].textContent);
  add('Date','Fecha',val('date'));add('Guests','Invitados',val('guests'));add('Location','Ciudad',val('location'));
  const service=field('service').selectedOptions[0];
- add('Service','Servicio',lang===2?service.dataset.en:service.textContent);
- const from=val('start'), to=field('end').disabled?'':val('end');
+ add('Service','Servicio',t('On-site cooking — ','Cocina en el evento — ','On-site cooking — ')+(lang===2?service.dataset.en:service.textContent));
+ const from=val('start'), to=val('end');
  if(from)add('Time','Hora',from);
  const menu=[...selected].map(key=>food(key)[lang]);
  add('Menu','Menú',menu.join(', ')||t('Please suggest a menu','Agradecería sugerencias','Խնդրում եմ առաջարկել մենյու'));
  const ends=to?t('End ','Fin ','Ավարտ ')+to+(from&&to<from?t(' next day',' del día siguiente',' հաջորդ օրը'):''):'';
  add('Details','Detalles',[lang===2?service.textContent:'',ends,val('details')].filter(Boolean).join(' · '));
- lines.push('',t('Please confirm availability and send a quote.','Por favor, confirmen disponibilidad y envíen una cotización.','Խնդրում եմ հաստատել հասանելիությունը և ուղարկել գնառաջարկ։'));
+ lines.push('',t('Please confirm availability and quote a flat rate for our guest count.','¿Tienen la fecha disponible? ¿Cuál sería la tarifa fija para este número de invitados?','Խնդրում եմ հաստատել հասանելիությունն ու նշել մեր խմբի հաստատուն գինը։'));
  return lines.join('\n');
 }
 request.onsubmit=e=>{
@@ -209,7 +223,8 @@ $('#copy').onclick=async()=>{
   $('#feedback').textContent=t('Use Copy on the selected text.','Copia el texto seleccionado.','Պատճենեք ընտրված տեքստը։');
  }
 };
-let saved;try{saved=localStorage.getItem('ddLang')}catch{}
+const saved=document.documentElement.lang;
+try{localStorage.setItem('ddLang',saved)}catch{}
 const qs=new URLSearchParams(location.search);
 const startArea=qs.get('area');
 if(['Van Nuys','Burbank','Reseda','Sherman Oaks','North Hollywood'].includes(startArea)&&!field('location').value)field('location').value=startArea;
