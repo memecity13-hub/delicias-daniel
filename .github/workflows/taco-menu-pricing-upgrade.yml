@@ -71,8 +71,15 @@ jobs:
           assert.ok(home.includes('href="tel:+18186908693"'));
           assert.ok(home.includes('href="sms:+18186908693"'));
           assert.ok(!/mailto:|@gmail\.com/i.test(home + fs.readFileSync('fiesta/catering.js','utf8')));
-          for (const str of ['Deposit required','Anniversary','id="prints"', 'id="abarcalyst-video"', 'abarcalyst.com/?v=early-access-funnel'])
+          for (const str of ['Deposit required','Anniversary','id="prints"', 'id="abarcalyst-video"', 'abarcalyst.com/live-world?view=explore'])
             assert.ok(home.includes(str),str);
+          for (const page of [home,...['es','hy'].map(l=>fs.readFileSync(l+'/index.html','utf8'))]) {
+            const ad = page.match(/<section id="abarcalyst"[\s\S]*?<\/section>/)[0];
+            assert.ok(!/waitlist|early-access-funnel|x\.com\//i.test(ad));
+            assert.ok(ad.includes('https://www.youtube.com/@ABARCALYST'));
+            assert.ok(ad.includes('/media/ABARCALYST_Original_Logo_1254.webp'));
+          }
+          assert.equal(require('node:crypto').createHash('sha256').update(fs.readFileSync('media/ABARCALYST_Original_Logo_1254.webp')).digest('hex'),'4345ff8a4e57b24b2726f24f03f4a54eb071c673dbf8f5349bf4aff5a07c6690');
           for (const asset of ['card-front','card-back','flyer','event-night','event-night-sm','wedding-service'])
             assert.ok(fs.statSync('fiesta/'+asset+'.webp').size > 0);
           const localFiles = [...home.matchAll(/(?:src|srcset|href)="\/((?:fiesta|areas|services)\/[^"]+)"/g)];

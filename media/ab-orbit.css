@@ -1,0 +1,161 @@
+/* Ad only. No style escapes this section, including playback controls. */
+#abarcalyst {
+  --ac-ink:#f6faff; --ac-dim:#c9d4eb; --ac-aqua:#75edff;
+  position:relative;isolation:isolate;overflow:hidden;
+  background:radial-gradient(ellipse 54% 68% at 85% 37%,#223ca370,transparent 77%),
+  radial-gradient(ellipse 55% 82% at 68% 45%,#53098052,transparent 78%),
+  radial-gradient(ellipse 50% 50% at 0 0,#112f6163,transparent 86%),#04091b;
+  color:var(--ac-ink);font:400 1rem/1.5 DM,Arial,sans-serif;
+  scroll-margin-block-start:0; color-scheme:dark;
+}
+#abarcalyst::before,#abarcalyst::after,#abarcalyst .ac-stars{position:absolute;inset:0;pointer-events:none;content:"";z-index:-1}
+#abarcalyst::before{
+  height:100%;opacity:.92;
+  background:linear-gradient(175deg,transparent 18%,#104ec021 51%,transparent 65%),
+  radial-gradient(ellipse 31% 8% at 72% 64%,#10a9ff54,transparent),
+  radial-gradient(ellipse 50% 2% at 67% 68%,#8b68ff4a,transparent);
+}
+#abarcalyst .ac-stars{background-image:url(ab-stars.svg);background-size:1100px 710px;opacity:.8}
+#abarcalyst::after{
+  inset:auto 0 0;height:min(31.7vw,535px);z-index:-1;
+  background:url(ab-geography.webp) no-repeat center top / 112% auto;
+  mask-image:linear-gradient(transparent 2%,#0005 14%,#000 35%,#000 55%,#0003 87%,transparent 100%);
+  mix-blend-mode:screen;opacity:.86
+}
+#abarcalyst .ac-wrap{max-width:1410px;width:88%;margin:auto}
+#abarcalyst .ac-hero{display:grid;grid-template-columns:54% 46%;align-items:center;position:relative;
+  padding:clamp(62px,6.5vw,116px) 0 clamp(120px,13vw,208px)}
+#abarcalyst .ac-message{min-width:0;grid-area:1 / 1;position:relative;z-index:1}
+#abarcalyst .ac-line{color:#a0eeff;display:flex;align-items:center;gap:12px;
+  font-size:clamp(.81rem,1.01vw,1rem);font-weight:700;letter-spacing:.18em;line-height:1.5}
+#abarcalyst .ac-line svg{width:1.38em;height:1.38em;color:#80eeff;filter:drop-shadow(0 0 9px #12d2ff)}
+#abarcalyst-title{font-family:DM,Arial,sans-serif;color:#fff;
+  font-size:clamp(3.1rem,5.15vw,5.45rem);font-weight:700;
+  line-height:1.015;letter-spacing:-.064em;margin:25px 0 0;text-wrap:balance}
+#abarcalyst-title>span{display:block}
+#abarcalyst-title>span:first-child{max-width:8em}
+#abarcalyst .ac-next{padding:0 .06em .11em 0;margin:0 0 -.11em;
+  background:linear-gradient(105deg,#87faff,#69dfff 24%,#94acff 55%,#d6a3ff 88%);
+  color:#b3deff;background-clip:text;-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;width:fit-content;max-width:100%}
+#abarcalyst:lang(hy) #abarcalyst-title{font-size:clamp(2.3rem,4.1vw,4.4rem);letter-spacing:-.035em;line-height:1.14}
+#abarcalyst .ac-story{font-size:clamp(1.07rem,1.35vw,1.29rem);line-height:1.55;max-width:47ch;
+  color:#d8e1f7;margin:25px 0 0;text-shadow:0 1px 7px #03061b}
+#abarcalyst .ac-art{position:relative;grid-area:1 / 2;isolation:isolate;display:grid;align-items:center;justify-items:center;
+  width:100%;pointer-events:none}
+#abarcalyst .ac-art::before{content:"";position:absolute;inset:-18%;z-index:-1;
+  background:radial-gradient(ellipse at center,#8540fa66,#1439ec31 44%,transparent 71%)}
+#abarcalyst .ac-art img{display:block;width:min(93%,570px);height:auto;aspect-ratio:1;object-fit:contain;
+  position:relative;z-index:1}
+#abarcalyst .ac-orbits{position:absolute;inset:0;z-index:-1}
+#abarcalyst .ac-orbits i{position:absolute;border-radius:50%;inset:19% -33%;
+  border:1px solid #6ecdf940;border-bottom-color:#83deff87;transform:rotate(-19deg);
+  box-shadow:0 2px 12px -6px #20d6ff,inset 0 -1px 9px -5px #4586ff}
+#abarcalyst .ac-orbits i::after{position:absolute;content:"";height:5px;width:5px;background:#f3ffff;
+  border-radius:50%;bottom:12.9%;left:15.7%;box-shadow:0 0 3px 1px #fff,0 0 14px 5px #26c6ff,0 0 28px 12px #1c48e54d}
+#abarcalyst .ac-orbits i:nth-child(2){inset:12% -37%;transform:rotate(-18deg);border-color:#a48cff29}
+#abarcalyst .ac-orbits i:nth-child(2)::after{left:83.3%;bottom:12.4%;box-shadow:0 0 4px 1px white,0 0 14px 3px #e932da}
+#abarcalyst .ac-orbits i:nth-child(3){inset:19% -12%;transform:rotate(33deg);border-color:#d788ff29;border-top-color:#fa61fd69}
+#abarcalyst .ac-orbits i:nth-child(3)::after{left:73%;bottom:93.8%;height:3px;width:3px}
+#abarcalyst .ac-links{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:34px}
+#abarcalyst :is(a,button){display:inline-flex;justify-content:center;align-items:center;text-align:center;
+  gap:.62rem;min-height:48px;font-size:1rem;font-weight:700;line-height:1.22;
+  border-radius:50px;padding:12px 20px;text-decoration:none;cursor:pointer;
+  touch-action:manipulation;transition:background-color .17s,box-shadow .17s,border-color .17s}
+#abarcalyst :is(a,button) svg{flex:none}
+#abarcalyst .ac-links a{min-height:56px;padding:14px clamp(18px,1.8vw,32px)}
+#abarcalyst .ac-world{color:#04132e;background:linear-gradient(112deg,#a0fcff,#70e4ff 70%,#8ecbff);
+  box-shadow:0 0 28px #15bdff33,inset 0 1px #fff9}
+#abarcalyst .ac-watch,#abarcalyst .ac-follow,#abarcalyst .ac-viewer button{
+  background:#0a1531ca;border:1px solid #a6c4ff85;color:white}
+#abarcalyst .ac-watch svg{width:18px}
+#abarcalyst .ac-base{position:relative;display:flex;gap:20px;justify-content:space-between;align-items:center;
+  padding:27px 0 32px;border-top:1px solid #a9cfff4f}
+#abarcalyst .ac-base::before{content:"";z-index:-1;position:absolute;inset:-100% -50vw 0;
+  background:linear-gradient(transparent,#04091beb 53%,#04091b 96%);pointer-events:none}
+#abarcalyst .ac-notice{display:flex;align-items:center;gap:16px;color:var(--ac-dim);font-size:.99rem}
+#abarcalyst .ac-notice strong{color:#92f0ff;font-size:.79rem;letter-spacing:.12em;text-transform:uppercase;
+  border-right:1px solid #7788af73;padding:3px 16px 3px 0;white-space:nowrap}
+#abarcalyst .ac-follow{flex:none;gap:11px;background:#14234552;border-color:#8647cc77}
+#abarcalyst .ac-follow svg{width:26px}
+#abarcalyst :is(a,button):focus-visible{outline:3px solid #91f4ff;outline-offset:5px}
+@media(hover:hover){
+  #abarcalyst :is(.ac-follow,.ac-watch,button):hover{background:#243470;border-color:var(--ac-aqua)}
+  #abarcalyst .ac-world:hover{box-shadow:0 0 28px #23ddff77,inset 0 2px #fff9}
+}
+#abarcalyst .ac-viewer{
+  margin:auto;width:min(960px,94vw);max-height:94vh;max-height:94dvh;
+  background:#080e24;border:1px solid #6585be80;color:#fff;overscroll-behavior:contain;
+  box-shadow:0 0 80px #172b735e;overflow:auto;border-radius:20px}
+#abarcalyst .ac-viewer::backdrop{background:#020411e8;backdrop-filter:blur(8px)}
+#abarcalyst .ac-bar,#abarcalyst .ac-deck{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 18px}
+#abarcalyst .ac-bar strong{font-size:1rem;letter-spacing:.2em}
+#abarcalyst .ac-bar .ac-close{width:48px;padding:0}
+#abarcalyst .ac-screen video{width:100%;height:auto;aspect-ratio:16/9;max-height:62vh;max-height:62dvh;
+  background:black;object-fit:contain}
+#abarcalyst .ac-deck{justify-content:flex-start;flex-wrap:wrap;padding-top:14px}
+#abarcalyst .ac-deck a{margin-inline-start:auto;padding-inline:8px;text-decoration:underline;
+  text-underline-offset:.24em;color:var(--ac-aqua)}
+#ac-film-info{color:var(--ac-dim);margin:2px 18px 20px;font-size:.95rem}
+@media(max-width:1080px){
+  #abarcalyst .ac-wrap{width:90%}
+  #abarcalyst .ac-notice{flex-direction:column;align-items:start;gap:4px}
+  #abarcalyst .ac-notice strong{border:none;padding:0}
+  #abarcalyst .ac-links{gap:10px}
+  #abarcalyst .ac-links a{font-size:.97rem;padding-inline:16px;min-height:53px}
+  #abarcalyst .ac-story{font-size:1.04rem}
+}
+@media(max-width:940px){
+  #abarcalyst .ac-hero{grid-template-columns:55% 45%;padding:55px 0 98px}
+  #abarcalyst-title{font-size:5.1vw}
+  #abarcalyst .ac-line{font-size:.76rem;letter-spacing:.12em;gap:9px}
+  #abarcalyst .ac-story{margin-top:18px}
+  #abarcalyst .ac-links{margin-top:22px}
+  #abarcalyst .ac-links a{padding-inline:10px;font-size:.91rem;gap:6px}
+  #abarcalyst .ac-base{isolation:isolate}
+  #abarcalyst .ac-base::before{inset:-50px -10vw 0;background:linear-gradient(transparent,#04091bcb 46%,#04091b 99%)}
+  #abarcalyst .ac-links svg{width:19px}
+  #abarcalyst .ac-orbits{inset:0 8%}
+  #abarcalyst .ac-follow{padding-inline:14px}
+}
+@media(max-width:740px){
+  #abarcalyst .ac-hero{display:flex;flex-direction:column;align-items:center;padding:26px 0 32px}
+  #abarcalyst .ac-wrap{width:min(89%,540px)}
+  #abarcalyst .ac-art{width:clamp(200px,65vw,307px)}
+  #abarcalyst .ac-art img{width:100%}
+  #abarcalyst .ac-orbits{inset:0 -5%}
+  #abarcalyst .ac-message{text-align:center;margin:20px auto 0}
+  #abarcalyst .ac-line{justify-content:center;letter-spacing:.112em;font-size:clamp(.725rem,3.25vw,.86rem);gap:8px}
+  #abarcalyst-title{font-size:clamp(1.85rem,8.9vw,3.35rem);margin-top:16px;line-height:1.055}
+  #abarcalyst-title>span:first-child{max-width:11em;margin:auto}
+  #abarcalyst .ac-next{margin-inline:auto}
+  #abarcalyst:lang(hy) #abarcalyst-title{font-size:clamp(1.6rem,7vw,2.5rem)}
+  #abarcalyst .ac-story{font-size:1rem;margin:17px auto 0;text-wrap:pretty;line-height:1.48}
+  #abarcalyst .ac-links{justify-content:center;align-items:stretch;gap:12px}
+  #abarcalyst .ac-links a{min-height:52px;flex:1 1 154px;font-size:1rem;padding:12px 9px}
+  #abarcalyst::after{inset:min(38vw,169px) 0 auto;height:min(55vw,365px);
+    background-size:167% auto;opacity:.75;mask-image:linear-gradient(transparent,#000 18%,#0009 56%,transparent 88%)}
+  #abarcalyst .ac-base{flex-direction:column-reverse;gap:20px;padding:23px 0 29px;text-align:center}
+  #abarcalyst .ac-notice{align-items:center;gap:8px;font-size:.93rem}
+  #abarcalyst .ac-follow{padding-inline:22px;min-height:50px}
+  #abarcalyst .ac-deck{padding-inline:12px;gap:8px}
+  #abarcalyst .ac-deck button{padding-inline:13px}
+  #abarcalyst .ac-deck a{font-size:.94rem}
+}
+@media(max-width:548px){
+  #abarcalyst .ac-links{flex-direction:column;align-items:center}
+  #abarcalyst .ac-links a{width:100%;flex:auto;padding-inline:16px}
+  #abarcalyst .ac-deck a{margin:auto}
+  #abarcalyst .ac-deck button{flex:auto}
+}
+@media(max-height:490px) and (orientation:landscape){
+  #abarcalyst .ac-viewer{width:96%;border-radius:10px}
+  #abarcalyst .ac-bar{position:sticky;top:0;z-index:1;background:#080e24;padding-block:3px}
+  #abarcalyst .ac-screen video{max-height:calc(94dvh - 116px)}
+  #abarcalyst .ac-deck{padding-block:6px}
+}
+@media(forced-colors:active){
+  #abarcalyst .ac-next{-webkit-text-fill-color:CanvasText}
+  #abarcalyst :is(a,button){border:1px solid ButtonText}
+}
+@media(prefers-reduced-motion:reduce){#abarcalyst :is(a,button){transition:none}}
