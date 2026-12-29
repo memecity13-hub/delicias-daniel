@@ -159,3 +159,91 @@
   #abarcalyst :is(a,button){border:1px solid ButtonText}
 }
 @media(prefers-reduced-motion:reduce){#abarcalyst :is(a,button){transition:none}}
+/* The original identity and the film form one stack at every viewport. */
+#abarcalyst .ac-hero{grid-template-columns:52% 45%;justify-content:space-between;padding:clamp(28px,3vw,55px) 0 clamp(36px,4vw,64px)}
+#abarcalyst .ac-showcase{grid-area:1 / 2;width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:14px}
+#abarcalyst .ac-art{width:clamp(222px,22vw,360px)}
+#abarcalyst .ac-art img{width:100%}
+#abarcalyst .ac-orbits{inset:0 -26%}
+#abarcalyst::after{bottom:54px;opacity:.64}
+#abarcalyst .ac-dock{width:100%;max-width:570px;position:relative;z-index:2;min-height:48px;aspect-ratio:16/9;box-sizing:content-box;padding-bottom:48px}
+#abarcalyst .ac-reel{background:#070e20;color:white}
+#abarcalyst .ac-dock .ac-reel{position:absolute;inset:0;border-radius:17px;
+  box-shadow:0 0 0 1px #a4dfff8c,0 8px 55px #06285c8a,16px 4px 46px #7122ff38,-9px 1px 35px #13caed2b}
+#abarcalyst .ac-dock .ac-reel::before{content:"";position:absolute;inset:-1px;border-radius:18px;
+  z-index:-1;background:linear-gradient(120deg,#80faff,#266d8990 27%,#634ebe90 65%,#dc8dff)}
+#abarcalyst .ac-frame,#abarcalyst .ac-frame video{aspect-ratio:16/9;width:100%;height:auto;object-fit:contain;display:block;cursor:pointer;background:#010619}
+#abarcalyst .ac-dock .ac-frame{border-radius:17px 17px 0 0;overflow:hidden}
+#abarcalyst .ac-screen .ac-frame{aspect-ratio:auto}
+#abarcalyst .ac-screen .ac-expand{display:none}
+#abarcalyst .ac-deck{display:flex;flex-wrap:nowrap;align-items:center;gap:2px;height:48px;padding:0 4px}
+#abarcalyst .ac-deck button{margin:0;padding:0;min-width:44px;min-height:44px;flex:0 0 auto;color:white;border:0;background:transparent;border-radius:12px}
+#abarcalyst .ac-deck button>span{display:flex;align-items:center;justify-content:center;gap:6px}
+#abarcalyst .ac-deck button svg{width:19px;height:19px}
+#abarcalyst .ac-deck #abarcalyst-sound{padding:0 8px;font-size:.875rem}
+#abarcalyst .ac-deck #abarcalyst-play{color:#98f4ff}
+#abarcalyst .ac-deck #abarcalyst-play svg{width:17px}
+#abarcalyst .ac-clock{font-size:.83rem;color:#dce8ff;font-variant-numeric:tabular-nums}
+#abarcalyst .ac-scrub{appearance:none;-webkit-appearance:none;cursor:pointer;min-width:24px;width:100%;flex:1 1 64px;
+  margin:0 8px;border:none;padding:0;height:44px;accent-color:#95edff;
+  background:linear-gradient(to right,#86eeff var(--pct,0%),#415279 var(--pct,0%)) center/100% 3px no-repeat}
+#abarcalyst .ac-scrub::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:12px;height:12px;background:#a5f6ff;border-radius:50%;box-shadow:0 0 10px #46beff7d}
+#abarcalyst .ac-scrub::-moz-range-thumb{width:12px;height:12px;background:#a5f6ff;border:0;border-radius:50%}
+#abarcalyst .ac-scrub:focus-visible,#abarcalyst .ac-deck button:focus-visible{outline:2px solid #74e6ff;outline-offset:-2px}
+#abarcalyst .ac-sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+#abarcalyst .ac-direct{width:100%;color:#b7f7ff;text-decoration:underline}
+#abarcalyst .ac-network{display:flex;justify-content:space-between;align-items:center;gap:16px;position:relative;z-index:1;
+  padding:22px 0;border-top:1px solid #a9cfff4f;text-shadow:0 1px 6px #01071b}
+#abarcalyst #ac-founder-label{font-size:clamp(1rem,1.4vw,1.2rem);font-weight:700;color:#abf4ff;letter-spacing:-.015em}
+#abarcalyst .ac-people,#abarcalyst .ac-person,#abarcalyst .ac-accounts{display:flex;align-items:center;gap:10px}
+#abarcalyst .ac-people{gap:clamp(18px,3.2vw,64px)}
+#abarcalyst .ac-person{gap:18px}
+#abarcalyst .ac-person strong{font-size:1.06rem;color:white}
+#abarcalyst .ac-accounts a{font-size:.95rem;background:#0a132eed;border:1px solid #86aeff61;gap:9px;min-height:46px;padding:10px 17px}
+#abarcalyst .ac-accounts a svg{width:19px;height:19px}
+#abarcalyst .ac-accounts a[href^="https://x.com/"]{width:46px;padding:0}
+#abarcalyst .ac-accounts a[href^="https://x.com/"] span{display:none}
+#abarcalyst .ac-base::before{inset:-220% -50vw 0;background:linear-gradient(transparent,#04091bea 60%,#04091b 95%)}
+#abarcalyst .ac-base{padding:22px 0 30px}
+@media(hover:hover){
+ #abarcalyst .ac-accounts a:hover,#abarcalyst .ac-deck button:hover{background:#213465;border-color:#87ecff;box-shadow:0 0 22px #2856c242}
+}
+@media(max-width:1100px){
+ #abarcalyst .ac-network{flex-direction:column;gap:15px;padding:20px 0}
+ #abarcalyst .ac-people{gap:7vw}
+ #abarcalyst .ac-person{gap:14px}
+ #abarcalyst .ac-showcase{gap:12px}
+ #abarcalyst .ac-links a{font-size:.95rem}
+}
+@media(max-width:940px) and (min-width:741px){
+ #abarcalyst .ac-hero{grid-template-columns:52% 45%;padding:28px 0 36px}
+ #abarcalyst .ac-links a{font-size:.91rem;gap:7px}
+ #abarcalyst .ac-links a{padding-inline:13px}
+ #abarcalyst .ac-story{font-size:1rem}
+ #abarcalyst .ac-line{font-size:.74rem}
+ #abarcalyst .ac-clock{display:none}
+ #abarcalyst .ac-deck #abarcalyst-sound{font-size:.82rem}
+ #abarcalyst .ac-scrub{margin:0 4px}
+}
+@media(max-width:740px){
+ #abarcalyst .ac-hero{padding:15px 0 28px}
+ #abarcalyst .ac-art{width:min(60vw,268px)}
+ #abarcalyst .ac-orbits{inset:0 -10%}
+ #abarcalyst .ac-message{margin-top:30px}
+ #abarcalyst .ac-people{width:100%;max-width:380px;flex-direction:column;gap:12px}
+ #abarcalyst .ac-person{width:100%;justify-content:space-between;gap:6px;flex-wrap:wrap}
+ #abarcalyst .ac-accounts a:not([href^="https://x.com/"]){min-width:120px}
+ #abarcalyst .ac-base:before{inset:-50px -10vw 0}
+ #abarcalyst .ac-showcase{gap:13px}
+ #abarcalyst #ac-founder-label{font-size:1.14rem;margin-bottom:2px}
+ #abarcalyst::after{bottom:auto;opacity:.75}
+}
+@media(max-width:420px){
+ #abarcalyst .ac-clock{display:none}
+ #abarcalyst .ac-scrub{margin:0 3px}
+ #abarcalyst .ac-deck #abarcalyst-sound{font-size:.82rem;padding:0 6px}
+}
+@media(max-width:355px){
+ #abarcalyst .ac-deck #abarcalyst-sound>span>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #abarcalyst .ac-accounts a:not([href^="https://x.com/"]){min-width:108px;padding-inline:12px}
+}

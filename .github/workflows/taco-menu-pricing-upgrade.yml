@@ -75,7 +75,10 @@ jobs:
             assert.ok(home.includes(str),str);
           for (const page of [home,...['es','hy'].map(l=>fs.readFileSync(l+'/index.html','utf8'))]) {
             const ad = page.match(/<section id="abarcalyst"[\s\S]*?<\/section>/)[0];
-            assert.ok(!/waitlist|early-access-funnel|x\.com\//i.test(ad));
+            assert.ok(!/waitlist|early-access-funnel/i.test(ad));
+            assert.ok(/id="ac-brand"[\s\S]*class="ac-dock"[\s\S]*id="abarcalyst-video"[^>]*muted loop playsinline/.test(ad));
+            const founders = [...ad.matchAll(/<a [^>]*data-aen="[^"]*"[^>]*href="([^"]+)"/g)].map(match=>match[1]);
+            assert.deepEqual(founders, ["https://x.com/BladimirAb24006", "https://www.linkedin.com/in/bladimir-abarca-503113453", "https://x.com/FatimaAbarca9", "https://www.tiktok.com/@fatimaabarca27"]);
             assert.ok(ad.includes('https://www.youtube.com/@ABARCALYST'));
             assert.ok(ad.includes('/media/ABARCALYST_Original_Logo_1254.webp'));
           }
