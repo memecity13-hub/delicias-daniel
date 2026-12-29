@@ -25,8 +25,24 @@ jobs:
           set -euo pipefail
 
           grep -q 'id="real-food-gallery"' index.html
-          grep -q 'class="abarcalyst-ad"' index.html
-          grep -q 'class="btn ab-cta"' index.html
+          for page in index.html es/index.html hy/index.html; do
+            test "$(grep -c 'id="abarcalyst" class="ac-universe"' "$page")" = 1
+            grep -Fq 'class="ac-world" href="https://abarcalyst.com/live-world?view=explore"' "$page"
+            grep -Fq 'class="ac-watch" href="https://deliciasdaniel.com/media/abarcalyst-commercial-1080p.mp4"' "$page"
+            grep -Fq 'class="ac-follow" href="https://www.youtube.com/@ABARCALYST"' "$page"
+            grep -Fq 'id="abarcalyst-video"' "$page"
+            grep -Fq '/media/ABARCALYST_Original_Logo_1254.webp' "$page"
+            if grep -Eq 'ab-founder-links|ab-waitlist|early-access-funnel' "$page"; then
+              echo "Retired partner links found in $page."
+              exit 1
+            fi
+          done
+          test -s media/ab-orbit.css
+          test -s media/ab-geography.webp
+          test -s media/ab-stars.svg
+          test -s media/abarcalyst-commercial-1080p.mp4
+          node --check media/ab-player.js
+          echo '4345ff8a4e57b24b2726f24f03f4a54eb071c673dbf8f5349bf4aff5a07c6690  media/ABARCALYST_Original_Logo_1254.webp' | sha256sum --check
 
           if grep -Eq '<[^>]+class="[^"]*abarcalyst-banner' index.html; then
             echo "Duplicate ABARCALYST footer banner found."
