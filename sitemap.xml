@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://deliciasdaniel.com/</loc>
+    <image:image><image:loc>https://deliciasdaniel.com/media/on-site-taco-grill.webp</image:loc></image:image>
+    <image:image><image:loc>https://deliciasdaniel.com/media/taquiza-tortillas.webp</image:loc></image:image>
+    <image:image><image:loc>https://deliciasdaniel.com/media/kitchen-12373.webp</image:loc></image:image>
+    <image:image><image:loc>https://deliciasdaniel.com/media/kitchen-12372.webp</image:loc></image:image>
+    <image:image><image:loc>https://deliciasdaniel.com/media/kitchen-12374.webp</image:loc></image:image>
+    <image:image><image:loc>https://deliciasdaniel.com/media/kitchen-12385.webp</image:loc></image:image>
     <lastmod>2026-12-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
@@ -44,6 +50,7 @@
   </url>
   <url>
     <loc>https://deliciasdaniel.com/services/taco-catering.html</loc>
+    <image:image><image:loc>https://deliciasdaniel.com/media/on-site-taco-grill.webp</image:loc></image:image>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -80,12 +87,24 @@
   </url>
   <url>
     <loc>https://deliciasdaniel.com/es/</loc>
+    <image:image><image:loc>https://deliciasdaniel.com/media/on-site-taco-grill.webp</image:loc></image:image>
+    <image:image><image:loc>https://deliciasdaniel.com/media/taquiza-tortillas.webp</image:loc></image:image>
+    <image:image><image:loc>https://deliciasdaniel.com/media/kitchen-12373.webp</image:loc></image:image>
+    <image:image><image:loc>https://deliciasdaniel.com/media/kitchen-12372.webp</image:loc></image:image>
+    <image:image><image:loc>https://deliciasdaniel.com/media/kitchen-12374.webp</image:loc></image:image>
+    <image:image><image:loc>https://deliciasdaniel.com/media/kitchen-12385.webp</image:loc></image:image>
     <lastmod>2026-12-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://deliciasdaniel.com/hy/</loc>
+    <image:image><image:loc>https://deliciasdaniel.com/media/on-site-taco-grill.webp</image:loc></image:image>
+    <image:image><image:loc>https://deliciasdaniel.com/media/taquiza-tortillas.webp</image:loc></image:image>
+    <image:image><image:loc>https://deliciasdaniel.com/media/kitchen-12373.webp</image:loc></image:image>
+    <image:image><image:loc>https://deliciasdaniel.com/media/kitchen-12372.webp</image:loc></image:image>
+    <image:image><image:loc>https://deliciasdaniel.com/media/kitchen-12374.webp</image:loc></image:image>
+    <image:image><image:loc>https://deliciasdaniel.com/media/kitchen-12385.webp</image:loc></image:image>
     <lastmod>2026-12-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>

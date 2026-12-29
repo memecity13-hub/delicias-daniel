@@ -870,3 +870,20 @@ form p.message-intro{text-align:left}
 .travel-link{display:inline-flex;align-items:center;min-height:40px;color:var(--gold);text-underline-offset:4px;text-decoration:underline;font-weight:700}
 @media(max-width:940px){.venue-note{margin-top:16px;padding-top:15px}}
 @media(max-width:740px){.venue-note strong{font-size:1.13rem}}
+
+/* A second number for calls. Keep text requests on the primary line. */
+.also-call{display:flex;align-items:center;flex-wrap:wrap;gap:3px .65em;min-height:44px;font-size:1rem;line-height:1.4;color:#fff4e5;width:fit-content;max-width:100%;padding:6px 0}
+.also-call b{white-space:nowrap;color:#ffda87;font-variant-numeric:tabular-nums;text-decoration:underline;text-underline-offset:.2em}
+.plan .also-call{margin:-.35rem 0 1.12rem}
+.local .service .also-call{margin-top:10px}
+.footnav .also-call{align-items:flex-start;flex-direction:column;font-size:.9rem;color:#f0d6bb}
+.footnav .also-call b{font-size:1.05rem}
+.food-paths{display:flex;flex-wrap:wrap;gap:0 1.25rem;margin:12px 0 0;line-height:1.35;font-weight:700;color:var(--deep)}
+.food-paths a{display:inline-flex;align-items:center;min-height:44px;gap:.4em;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.food-paths a:hover{text-decoration-thickness:2px}
+#events .food-paths{color:#ffdc8b}
+#real-food-gallery .grill-photo img{object-position:50% 36%}
+@media(min-width:741px){
+ #real-food-gallery .k-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #real-food-gallery .k-photo{aspect-ratio:1.44}
+}

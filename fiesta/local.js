@@ -20,6 +20,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape')for(const el of [language,burger])if(el.getAttribute('aria-expanded')==='true'){toggle(el,false);el.focus()}
 
 });
+const originalTitle=document.title;
 function setLanguage(l) {
  if(!langs.includes(l))return;
  lang=langs.indexOf(l);
@@ -38,7 +39,7 @@ function setLanguage(l) {
   if(!el.dataset.imageEn)el.dataset.imageEn=el.alt;
   el.alt=[el.dataset.imageEn,el.dataset.imageEs,el.dataset.imageHy][lang];
  });
- document.title=$('main h1').textContent+' | Delicias Daniel Catering';
+ document.title=l==='en'?originalTitle:$('main h1').textContent+' | Delicias Daniel Catering';
  all('[data-locale]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.locale===l)));
  
 }

@@ -6,6 +6,8 @@ const langs=['en','es','hy'];
 let lang=0, photo=0, requestId='', identity='';
 const t=(...strings)=>strings[lang], selected=new Set();
 const photos=[
+ ["/media/on-site-taco-grill.webp", "At the taco grill", "Taquiza a la plancha", "Տակոյի միսը գրիլի վրա"],
+ ["/media/taquiza-tortillas.webp", "Warm tortillas", "Tortillas al comal", "Տաք տորտիլյաներ"],
  [73,'Golden taquitos','Taquitos dorados','Ոսկեգույն տակիտոներ'],[72,'Fish ceviche','Ceviche de pescado','Ձկան սևիչե'],[74,'Enchiladas','Enchiladas','Էնչիլադաներ'],[85,'Fresh vegetables','Verduras frescas','Թարմ բանջարեղեն'],
  [70,'Mexican rice','Arroz mexicano','Մեքսիկական բրինձ'],[71,'Ceviche','Ceviche','Սևիչե'],[75,'Salsa roja','Salsa roja','Կարմիր սալսա'],[87,'Rolled taquitos','Taquitos enrollados','Տակիտոներ'],[89,'Trays of taquitos','Charolas de taquitos','Տակիտոներ սկուտեղներով'],[88,'Vegetable prep','Verduras cortadas','Բանջարեղեն'],[79,'Tomatoes','Tomates','Լոլիկներ'],[80,'Onion prep','Cebollas','Սոխ'],[90,'House sauces','Salsas de la casa','Սոուսներ'],[91,'Fresh salsa','Salsa fresca','Թարմ սալսա'],[92,'Red salsa','Salsa roja','Կարմիր սալսա']
 ];
@@ -36,6 +38,7 @@ function setLanguage(l) {
  document.title={"en": "Taco & Pupusa Catering for Los Angeles Events | Delicias Daniel", "es": "Taquizas y pupusas para fiestas en Los Ángeles | Delicias Daniel", "hy": "Տակո և պուպուսա միջոցառումների համար Լոս Անջելեսում | Delicias Daniel"}[l];
  all('[data-es]').forEach(el=>{if(!el.dataset.en)el.dataset.en=el.textContent;el.textContent=el.dataset[l]});
  all('[data-aes]').forEach(el=>{if(!el.dataset.aen)el.dataset.aen=el.getAttribute('aria-label');el.setAttribute('aria-label',el.dataset['a'+l])});
+ all('[data-alt-en]').forEach(el=>{el.alt=el.getAttribute('data-alt-'+l)});
  all('[data-pes]').forEach(el=>{if(!el.dataset.pen)el.dataset.pen=el.placeholder;el.placeholder=el.dataset['p'+l]});
  all('[data-locale]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.locale===l)));
  updateChosen(); serviceChange();validate();
@@ -197,7 +200,7 @@ all('dialog').forEach(d=>d.addEventListener('click',e=>{
 function showPhoto(n){
  photo=(n+photos.length)%photos.length;
  const [id,...caption]=photos[photo];
- $('#bigphoto').src='/media/kitchen-123'+id+'.webp';
+ $('#bigphoto').src=typeof id==='string'?id:'/media/kitchen-123'+id+'.webp';
  $('#bigphoto').alt=t(...caption);
  $('#caption').textContent=t(...caption)+'   ·   '+(photo+1)+' / '+photos.length;
  if(!$('#album').open)$('#album').showModal();
