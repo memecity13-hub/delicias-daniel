@@ -3,10 +3,8 @@
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const request=$('#request'), field=n=>request.elements.namedItem(n);
 const langs=['en','es','hy'];
-let lang=0, shot=0, group=0, photo=0, requestId='', identity='';
+let lang=0, shot=0, photo=0, requestId='', identity='';
 const t=(...strings)=>strings[lang], selected=new Set();
-const food=key=>{const [g,i]=key.split('.');return foodGroups[g].items[i]};
-const buttons=$('#categories'), choices=$('#choices');
 const photos=[
  [73,'Golden taquitos','Taquitos dorados','Ոսկեգույն տակիտոներ'],[72,'Fish ceviche','Ceviche de pescado','Ձկան սևիչե'],[74,'Enchiladas','Enchiladas','Էնչիլադաներ'],[85,'Fresh vegetables','Verduras frescas','Թարմ բանջարեղեն'],
  [70,'Mexican rice','Arroz mexicano','Մեքսիկական բրինձ'],[71,'Ceviche','Ceviche','Սևիչե'],[75,'Salsa roja','Salsa roja','Կարմիր սալսա'],[87,'Rolled taquitos','Taquitos enrollados','Տակիտոներ'],[89,'Trays of taquitos','Charolas de taquitos','Տակիտոներ սկուտեղներով'],[88,'Vegetable prep','Verduras cortadas','Բանջարեղեն'],[79,'Tomatoes','Tomates','Լոլիկներ'],[80,'Onion prep','Cebollas','Սոխ'],[90,'House sauces','Salsas de la casa','Սոուսներ'],[91,'Fresh salsa','Salsa fresca','Թարմ սալսա'],[92,'Red salsa','Salsa roja','Կարմիր սալսա']
@@ -42,12 +40,15 @@ function setLanguage(l) {
  all('[data-locale]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.locale===l)));
  updateChosen(); serviceChange();validate();
 }
-all('[data-locale]').forEach(el=>el.onclick=()=>{
- setLanguage(el.dataset.locale);toggle(language,false);language.focus();
+all('[data-locale],.lang-pages a').forEach(el=>el.onclick=e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+ e.preventDefault();
+ const next=el.dataset.locale||el.hreflang;
+ setLanguage(next);toggle(language,false);if(el.dataset.locale)language.focus({preventScroll:true});
  const path=lang===0?'/':'/'+langs[lang]+'/';
- history.replaceState(null,'',path+location.search+location.hash);
+ try{history.replaceState(null,'',path+location.search+location.hash)}catch{}
  $('#prints-link').value='https://deliciasdaniel.com'+path+'#prints';
- try{localStorage.setItem('ddLang',el.dataset.locale)}catch{}
+ try{localStorage.setItem('ddLang',next)}catch{}
 });
 function showShot(n){
  shot=(n+3)%3;
@@ -103,103 +104,111 @@ $('#watch').onclick=()=>{
  player.play().catch(()=>{});
 };
 $('#video').addEventListener('close',()=>{$('#player').pause()});
+// Read the rendered dish labels. Menu browsing and quote preparation do not
+// depend on a second catalog download, a popup or the HTML dialog API.
+const catalog=$('#full-menu'), search=$('#food-search'), mine=$('#mine');
+const sections=all('#courses > details');
+const labels=all('#courses [data-dish]');
+const normalizeTerm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[-,./&()]+/g,' ').replace(/\s+/g,' ').trim();
+const dishes=new Map(labels.map(el=>{
+ const label=el.querySelector('span'),cb=el.querySelector('input');
+ const names=[label.dataset.en||label.textContent,label.dataset.es,label.dataset.hy];
+ return [el.dataset.dish,{el,cb,names,words:normalizeTerm(names.join(' '))}];
+}));
+const food=key=>dishes.get(key).names;
+const vocabulary=new Set([...dishes.values()].flatMap(d=>d.words.split(' ')));
+let reviewOnly=false, previousOpen=null;
+function filterMenu(){
+ const term=normalizeTerm(search.value),words=term.split(' ');
+ const filtering=!!term||reviewOnly;
+ if(filtering&&!previousOpen)previousOpen=sections.map(d=>d.open);
+ let n=0;
+ for(const [key,d] of dishes){
+   const visible=reviewOnly?selected.has(key):!term||words.every(w=>vocabulary.has(w)?(' '+d.words+' ').includes(' '+w+' '):d.words.includes(w));
+   d.el.hidden=!visible;
+   d.cb.checked=selected.has(key);
+   if(visible)n++;
+ }
+ sections.forEach((d,i)=>{
+   const checks=[...d.querySelectorAll('label[data-dish]')];
+   const count=checks.filter(l=>selected.has(l.dataset.dish)).length;
+   const mark=d.querySelector('b');
+   mark.textContent=count?String(count):'';mark.hidden=!count;
+   d.hidden=!checks.some(l=>!l.hidden);
+   if(filtering)d.open=!d.hidden;
+   else if(previousOpen)d.open=previousOpen[i];
+ });
+ if(!filtering)previousOpen=null;
+ mine.setAttribute('aria-pressed',String(reviewOnly));
+ mine.hidden=!selected.size;
+ search.placeholder=selected.size?t("Search","Buscar","Փնտրել"):search.dataset["p"+langs[lang]];
+ $('#nchosen').textContent=String(selected.size);
+ $('#menu-no-results').hidden=!!n;
+ $('#menu-results').textContent=term?t('Matches','Resultados','Արդյունքներ')+' · '+n:'';
+}
 function updateChosen(){
+ if(!selected.size)reviewOnly=false;
  $('#qty').textContent=selected.size?'('+selected.size+')':'';
- const chosen=$('#chosen');chosen.replaceChildren();
+ const chosen=$('#chosen');chosen.textContent='';
  for(const key of selected) {
   const name=food(key)[lang];
   const chip=document.createElement('button');chip.type='button';chip.textContent=name+' ×';
   chip.setAttribute('aria-label',t('Remove ','Quitar ','Հեռացնել ')+name);
-  chip.onclick=()=>{selected.delete(key);updateChosen();(chosen.querySelector('button')||$('.picked button')).focus()};
+  chip.onclick=()=>{selected.delete(key);updateChosen();(chosen.querySelector('button')||$('.picked a')).focus({preventScroll:true})};
   chosen.append(chip);
  }
  $('.cartlink').hidden=!selected.size;
  $('.cartlink').textContent=t('Review my menu','Revisar mi menú','Դիտել իմ մենյուն')+' ('+selected.size+')';
+ filterMenu();refreshDraft();
 }
-const search=$('#food-search'), groupSelect=$('#group-select'), mine=$('#mine');
-const order=[0,1,5,4,6,2,3,7,8];
-const fold=s=>s.normalize('NFD').replace(/\p{M}+/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-const choicesList=all('[data-dish]').map(el=>{
- const key=el.dataset.dish,cb=el.querySelector('input');
- cb.onchange=()=>{
-  if(cb.checked)selected.add(key);else selected.delete(key);
-  updateChosen(); markSelected();
-  if(mine.getAttribute('aria-pressed')==='true'){
-   const next=checkboxAfter(el);
-   if(!selected.size)chooseGroup(group);else render(false);
-   (next||$('#picktitle')).focus({preventScroll:true});
-  }
- };
- return {el,key,cb,index:Number(el.dataset.group),find:fold(food(key).join(' '))};
+function revealMenu(category,fromForm=false){
+ const review=category==='mine'&&selected.size;
+ reviewOnly=!!review;search.value='';previousOpen=null;
+ sections.forEach(d=>{d.open=d.dataset.section===category});
+ catalog.classList.add('browsing');
+ $('#toquote').href=fromForm?'#my-dishes':'#request';
+ $('#toquote .from-builder').hidden=fromForm;
+ $('#toquote .from-form').hidden=!fromForm;
+ $('#leave-menu').href=fromForm?'#my-dishes':'#menu';
+ filterMenu();
+}
+function moveTo(el){
+ el.focus({preventScroll:true});
+ el.scrollIntoView({block:'start',behavior:'instant'});
+}
+function routeMenu(category,fromForm){
+ revealMenu(category,fromForm);
+ if(location.hash!=='#full-menu'){
+  try{history.pushState(null,'','#full-menu')}catch{location.hash='full-menu'}
+ }
+ const active=sections.find(s=>s.dataset.section===category);
+ moveTo(active?active.querySelector('summary'):catalog);
+}
+all('a[href="#full-menu"]').forEach(link=>{
+ link.addEventListener('click',e=>{
+   if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+   toggle(burger,false);
+   routeMenu(link.dataset.pick||'all',!!link.closest('form'));
+   e.preventDefault();
+ });
 });
-function checkboxAfter(el){
- const items=choicesList.filter(d=>!d.el.hidden);
- const pos=items.findIndex(d=>d.el===el);
- return (items[pos+1]||items[pos-1])?.cb;
+for(const [key,d] of dishes){
+ d.cb.onchange=()=>{
+  if(d.cb.checked)selected.add(key);else selected.delete(key);
+  updateChosen();
+  if(d.el.hidden||!d.el.closest('details').open)(selected.size?mine:$('#picktitle')).focus({preventScroll:true});
+ };
 }
-function markSelected(){
- mine.hidden=!selected.size;
- search.placeholder=selected.size?t("Search","Buscar","Փնտրել"):search.dataset["p"+langs[lang]];
- $('#nchosen').textContent=String(selected.size);
- for(const b of buttons.children){
-  const n=choicesList.filter(row=>row.index===Number(b.dataset.category)&&selected.has(row.key)).length;
-  b.lastElementChild.textContent=n?String(n):'';
-  b.lastElementChild.hidden=!n;
- }
-}
-function render(scroll=true){
- const term=fold(search.value),words=term.split(' ');
- const review=mine.getAttribute('aria-pressed')==='true';
- const active=term||review?-1:group;
- let count=0;
- for(const row of choicesList){
-  const show=review?selected.has(row.key):term?words.every(w=>row.find.includes(w)):row.index===group;
-  row.el.hidden=!show;
-  row.cb.checked=selected.has(row.key);
-  if(show)count++;
- }
- const g=foodGroups[group];
- $('#pickgroup').textContent=review?t('Your menu','Tu menú','Ձեր մենյուն'):term?
-  (count?t('Matches','Resultados','Արդյունքներ')+' ('+count+')':t('No matches','Sin resultados','Արդյունք չկա')):g.title[lang];
- const note=review?t('Uncheck anything you’d like to remove.','Desmarca lo que quieras quitar.','Հեռացնելու համար հանեք նշումը։'):
-  term?(count?'':t('Try “chicken” or “pollo”, or pick a category.','Prueba con “pollo” o “queso”, o elige una categoría.','Փնտրեք «հավ» կամ «պանիր» կամ ընտրեք բաժինը։')):g.note[lang];
- $('#groupnote').textContent=note;
- $('#groupnote').hidden=!note;
- for(const b of buttons.children)b.setAttribute('aria-pressed',String(Number(b.dataset.category)===active));
- groupSelect.value=String(active);
- markSelected();
- if(scroll)$('.pickarea').scrollTop=0;
-}
-function chooseGroup(i){
- group=i;search.value='';mine.setAttribute('aria-pressed','false');render();
-}
-function pick(i){
- buttons.replaceChildren();groupSelect.replaceChildren();
- let option=new Option(t('Choose a category','Elige una categoría','Ընտրեք բաժինը'),'-1');
- option.disabled=true;groupSelect.add(option);
- for(const n of order){
-  const title=foodGroups[n].title[lang];
-  const b=document.createElement('button'),name=document.createElement('span'),num=document.createElement('b');
-  b.type='button';b.dataset.category=String(n);name.textContent=title;
-  b.append(name,num);b.onclick=()=>chooseGroup(n);buttons.append(b);
-  groupSelect.add(new Option(title,String(n)));
- }
- chooseGroup(i);$('#picker').showModal();
- $('#picktitle').setAttribute('tabindex','-1');
- $('#picktitle').focus({preventScroll:true});
- buttons.querySelector('[aria-pressed="true"]')?.scrollIntoView({block:'nearest'});
-}
-groupSelect.onchange=()=>{if(groupSelect.value!=='-1')chooseGroup(Number(groupSelect.value))};
-search.oninput=()=>{mine.setAttribute('aria-pressed','false');render()};
-mine.onclick=()=>{
- const on=mine.getAttribute('aria-pressed')==='true';
- search.value='';mine.setAttribute('aria-pressed',String(!on));render();
-};
+mine.onclick=()=>{reviewOnly=!reviewOnly;search.value='';filterMenu()};
+search.oninput=()=>{reviewOnly=false;filterMenu()};
+$('#clear-search').onclick=()=>{reviewOnly=false;search.value='';filterMenu();search.focus()};
+$('#leave-menu').onclick=()=>catalog.classList.remove('browsing');
+window.addEventListener('hashchange',()=>{
+ if(location.hash==='#full-menu'&&!catalog.classList.contains('browsing'))revealMenu('all',false);
+});
+all('[data-occasion]').forEach(el=>el.onclick=()=>{field('event').value=el.dataset.occasion;refreshDraft()});
 
 
-all('[data-pick]').forEach(el=>el.onclick=()=>pick(el.closest('form')?group:+el.dataset.pick));
-$('#toquote').onclick=()=>{$('#picker').close();location.hash='quote';$('#quote').scrollIntoView();field('name').focus({preventScroll:true})};
-all('[data-occasion]').forEach(el=>el.onclick=()=>{field('event').value=el.dataset.occasion});
 let flexibleEnd=field('end').value;
 function serviceChange(){
  const value=field('service').value, fixed=/^[2345]h$/.test(value);
@@ -245,7 +254,7 @@ function buildDraft(){
  const key=JSON.stringify([val("name"),val("date"),val("event"),val("location")]);
  if(identity!==key)requestId="";
  identity=key;
- requestId ||= 'DD-'+laDate().replaceAll('-','')+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
+ if(!requestId)requestId='DD-'+laDate().replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
  const add=(eng,spa,value)=>{if(value)lines.push((es?spa:eng)+': '+value)};
  add('Request ID','Solicitud',requestId);add('Name','Nombre',val('name'));
  add('Event type','Evento',field('event').selectedOptions[0].textContent);
@@ -261,26 +270,57 @@ function buildDraft(){
  lines.push('',t('Can you confirm availability and quote a flat rate for our group, hours and menu?','¿Tienen la fecha disponible? ¿Cuál sería la tarifa fija según nuestros invitados, horario y menú?','Խնդրում եմ հաստատել հասանելիությունը և նշել գինը՝ ըստ հյուրերի թվի, ժամերի ու մենյուի։'));
  return lines.join('\n');
 }
-request.onsubmit=e=>{
- e.preventDefault();validate();if(!request.reportValidity())return;
- const body=buildDraft(), encoded=encodeURIComponent(body);
- $('#draft').textContent=body;$('#feedback').textContent='';
+// Never send inquiry data to the static host or report a booking on launch.
+// A normal SMS link, opened within the original tap, handles the OS handoff.
+const sms=$('#sms'), preview=$('#message-preview'), draft=$('#draft'), feedback=$('#feedback');
+const targetNumber='+18186908693';
+function smsLink(body){
  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- const lengthy=encoded.length>1650;
- $('#sms').href='sms:+18186908693'+(lengthy?'':(ios?'&':'?')+'body='+encoded);
- if(lengthy)$('#feedback').textContent=t('Long message. Copy the text first, then paste it into your messaging app.','Mensaje largo. Copia el texto y pégalo en tu aplicación de mensajes.','Տեքստը երկար է։ Նախ պատճենեք և տեղադրեք հաղորդագրության հավելվածում։');
- $('#review').showModal();$('#review').scrollTop=0;
-};
+ return 'sms:'+targetNumber+(ios?'&':'?')+'body='+encodeURIComponent(body);
+}
+function refreshDraft(){
+ if(!preview.open&&!field('name').value) {
+  sms.setAttribute('href','sms:'+targetNumber);
+  feedback.textContent='';draft.textContent='';$('#long-text').hidden=true;
+  return;
+ }
+ const body=buildDraft();
+ if(draft.textContent!==body){feedback.textContent='';draft.textContent=body}
+ sms.href=smsLink(body);
+ $('#long-text').hidden=sms.href.length<1600;
+}
+function prepareText(){
+ serviceChange();validate();
+ if(!request.reportValidity())return false;
+ refreshDraft();
+ return true;
+}
+sms.addEventListener('click',e=>{
+ if(!prepareText()){e.preventDefault();return}
+ preview.open=true;
+});
+request.addEventListener('submit',e=>{
+ e.preventDefault();
+ if(prepareText())sms.click();
+});
+request.addEventListener('input',refreshDraft);
+request.addEventListener('change',refreshDraft);
+preview.addEventListener('toggle',refreshDraft);
 $('#copy').onclick=async()=>{
+ if(!prepareText())return;
+ const body=draft.textContent;
  try{
-  await navigator.clipboard.writeText($('#draft').textContent);
-  $('#feedback').textContent=t('Request copied.','Solicitud copiada.','Հարցումը պատճենված է։');
+  await navigator.clipboard.writeText(body);
+  feedback.textContent=t('Copied. Paste into a text to (818) 690-8693.','Listo. Pega el mensaje en un SMS al (818) 690-8693.','Պատճենված է։ Ուղարկեք այն (818) 690-8693 համարին։');
  }catch{
-  const range=document.createRange();range.selectNodeContents($('#draft'));
+  preview.open=true;
+  const range=document.createRange();range.selectNodeContents(draft);
   const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
-  $('#feedback').textContent=t('Use Copy on the selected text.','Copia el texto seleccionado.','Պատճենեք ընտրված տեքստը։');
+  feedback.textContent=t('Copy the selected text and paste it into Messages.','Copia el texto seleccionado y pégalo en Mensajes.','Պատճենեք ընտրված տեքստը և տեղադրեք հաղորդագրության մեջ։');
  }
 };
+
+
 const saved=document.documentElement.lang;
 try{localStorage.setItem('ddLang',saved)}catch{}
 const qs=new URLSearchParams(location.search);
@@ -289,9 +329,17 @@ if(['Van Nuys','Burbank','Reseda','Sherman Oaks','North Hollywood'].includes(sta
 const types=new Map([['birthday','3'],['wedding','1'],['quinceanera','2'],['anniversary','9'],['corporate','4'],['party','5']]);
 if(types.has(qs.get('event')))field('event').value=types.get(qs.get('event'));
 setLanguage(langs.includes(saved)?saved:'en');
+for(const d of dishes.values())if(d.cb.checked)selected.add(d.el.dataset.dish);
+updateChosen();
+document.documentElement.classList.add('planner-ready');
 if(qs.get('dish')==='tacos'||qs.get('dish')==='pupusas'){
- pick(qs.get('dish')==='tacos'?0:1);
- history.replaceState(null,'',location.pathname+'#menu');
+ const id=qs.get('dish')==='tacos'?'0':'1';
+ revealMenu(id);
+ try{history.replaceState(null,'',location.pathname+'#full-menu')}catch{}
+ requestAnimationFrame(()=>moveTo(sections.find(d=>d.dataset.section===id).querySelector('summary')));
+}else if(location.hash==='#full-menu'){
+ revealMenu('all');
+ requestAnimationFrame(()=>moveTo(catalog));
 }
 })();
 

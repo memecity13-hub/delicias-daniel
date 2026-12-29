@@ -1,3 +1,4 @@
+if (!document.body.classList.contains('daniel')) {
 (() => {
   const onReady = (fn) => document.readyState === 'loading'
     ? document.addEventListener('DOMContentLoaded', fn, {once:true})
@@ -177,3 +178,4 @@
     }
   });
 })();
+}

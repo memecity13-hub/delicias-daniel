@@ -1,3 +1,4 @@
+if (!document.body.classList.contains('daniel')) {
 (() => {
   const menus = {
     en: {
@@ -137,3 +138,4 @@
   render(activeLanguage());
   document.querySelectorAll("[data-lang]").forEach(button => button.addEventListener("click", () => setTimeout(() => render(button.dataset.lang), 0)));
 })();
+}

@@ -54,8 +54,16 @@ jobs:
             assert.equal([...page.matchAll(/data-dish="/g)].length,count);
             for (const hours of ['2h','3h','4h','5h','night']) assert.ok(page.includes('value="'+hours+'"'));
           }
+          for (const p of [home, ...['es','hy'].map(l=>fs.readFileSync(l+'/index.html','utf8'))]) {
+            assert.ok(p.includes('id="full-menu"') && p.includes('href="#full-menu"'));
+            assert.ok(p.includes('id="sms"') && p.includes('action="sms:+18186908693"'));
+            assert.equal((p.match(/<details data-section=/g)||[]).length,groups.length);
+            assert.ok(!p.includes('<dialog id="picker"'));
+          }
           const client = fs.readFileSync('fiesta/catering.js','utf8');
           assert.ok(!/party packages|taco fiesta|pupusa party|fiesta pack|\b(20|30|40) (tacos|pupusas|hamburgers|guests)|pickup|delivery/i.test(home + client + catalog));
+          assert.ok(client.includes('smsLink(body)'));
+          assert.ok(!client.includes('lengthy?'));
           for (const label of ['2 hours','3 hours','4 hours','5 hours','All night','flat rate','cooking table','meat selection','id="food-search"','Delicias-Daniel-Menu.pdf']) assert.ok(home.includes(label),label);
           for (const locale of ['es','hy']) assert.ok(fs.readFileSync(locale+'/index.html','utf8').includes('lang="'+locale+'"'));
           for (const key of ['name','event','date','guests','location','service','start','end','details'])

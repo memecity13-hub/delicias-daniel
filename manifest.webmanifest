@@ -1,7 +1,7 @@
 {
   "name": "Delicias Daniel Catering",
   "short_name": "Delicias Daniel",
-  "description": "On-site taco and pupusa catering for Los Angeles parties, weddings and events. Choose 2, 3, 4 or 5 hours, or all night. Event quotes vary by guest count and menu.",
+  "description": "Taco and pupusa catering in Los Angeles, California, and nearby areas. We cook at your party, wedding or company event for 2 to 5 hours or all night.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -13,6 +13,16 @@
       "sizes": "128x128",
       "type": "image/png",
       "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Explore the catering menu",
+      "url": "/#full-menu"
+    },
+    {
+      "name": "Text an event request",
+      "url": "/#request"
     }
   ]
 }
