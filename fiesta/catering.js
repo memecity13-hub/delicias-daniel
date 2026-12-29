@@ -3,7 +3,7 @@
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const request=$('#request'), field=n=>request.elements.namedItem(n);
 const langs=['en','es','hy'];
-let lang=0, shot=0, photo=0, requestId='', identity='';
+let lang=0, photo=0, requestId='', identity='';
 const t=(...strings)=>strings[lang], selected=new Set();
 const photos=[
  [73,'Golden taquitos','Taquitos dorados','Ոսկեգույն տակիտոներ'],[72,'Fish ceviche','Ceviche de pescado','Ձկան սևիչե'],[74,'Enchiladas','Enchiladas','Էնչիլադաներ'],[85,'Fresh vegetables','Verduras frescas','Թարմ բանջարեղեն'],
@@ -50,26 +50,6 @@ all('[data-locale],.lang-pages a').forEach(el=>el.onclick=e=>{
  $('#prints-link').value='https://deliciasdaniel.com'+path+'#prints';
  try{localStorage.setItem('ddLang',next)}catch{}
 });
-function showShot(n){
- shot=(n+3)%3;
- let frame=$('.scenes picture[data-slide-image="'+shot+'"]');
- if(!frame){
-   frame=document.createElement('picture');frame.dataset.slideImage=String(shot);
-   const name=['event-night','pupusas','celebration'][shot];
-   frame.innerHTML='<source media="(max-width:740px)" srcset="/fiesta/'+name+'-sm.webp"><img src="/fiesta/'+name+'.webp" alt="">';
-   $('.scenes').append(frame);
- }
- const img=frame.querySelector('img');
- const apply=()=>{
-   if(Number(frame.dataset.slideImage)!==shot)return;
-   all('.scenes picture').forEach(p=>p.classList.toggle('selected',p===frame));
-   all('[data-shot]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.shot)===shot)));
- };
- if(img.complete&&img.naturalWidth)apply();else img.onload=apply;
-}
-$('.scenes picture').dataset.slideImage='0';
-all('[data-slide]').forEach(b=>b.onclick=()=>showShot(shot+Number(b.dataset.slide)));
-all('[data-shot]').forEach(b=>b.onclick=()=>showShot(Number(b.dataset.shot)));
 function swipe(el,cb){
  let x,y;
  el.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
@@ -78,7 +58,137 @@ function swipe(el,cb){
   if(Math.abs(dx)>60&&Math.abs(dy)<Math.abs(dx)*.4)cb(dx>0?-1:1);
  },{passive:true});
 }
-swipe($('.cover'),d=>showShot(shot+d));swipe($('#bigphoto'),d=>showPhoto(photo+d));
+// The photos travel in both directions, with one dwell at each end.
+function setupTour(root){
+ const strip=root.querySelector('.scenes');
+ const controls=root.querySelector('.carousel');
+ const toggle=controls.querySelector('[data-rotation]');
+ const buttons=Array.from(controls.querySelectorAll('[data-shot]'));
+ const names=['patio','pupusas','celebration','event-night','comal'];
+ const last=names.length-1;
+ const frames=[strip.querySelector('picture')];
+ frames[0].dataset.slideImage='0';
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const dwell=4600;
+ let current=0, target=0, direction=1, timer=0, generation=0;
+ let paused=reduced.matches, visible=!('IntersectionObserver' in window);
+ let progress;
+ const failed=new Set();
+ const active=()=>!paused && visible && !document.hidden && !document.querySelector('dialog[open]');
+ function photo(i){
+   if(!frames[i]){
+     const el=document.createElement('picture');
+     el.dataset.slideImage=String(i);
+     const path='/fiesta/'+names[i];
+     el.innerHTML='<source media="(max-width:740px)" srcset="'+path+'-sm.webp"><img decoding="async" fetchpriority="low" src="'+path+'.webp" alt="">';
+     strip.append(el);
+     frames[i]=el;
+   }
+   return frames[i];
+ }
+ function next(){
+   let i=current;
+   for(let n=0;n<2*last;n++){
+     if(i===last)direction=-1;
+     if(i===0)direction=1;
+     i+=direction;
+     if(i!==current&&!failed.has(i))return i;
+   }
+   return current;
+ }
+ function cancel(){
+   clearTimeout(timer);
+   progress?.cancel();
+ }
+ function schedule(){
+   cancel();
+   if(!active())return;
+   const i=next();
+   if(i===current)return;
+   photo(i);
+   if(!reduced.matches){
+     progress=toggle.querySelector('.elapsed')?.animate?.(
+       [{strokeDashoffset:100},{strokeDashoffset:0}],{duration:dwell,easing:'linear',fill:'forwards'});
+   }
+   timer=setTimeout(()=>{if(active())show(i,direction,true)},dwell);
+ }
+ function show(i,step,automatic=false){
+   cancel();
+   const ticket=++generation;
+   target=i;
+   if(i===current){schedule();return}
+   const incoming=photo(i);
+   const img=incoming.querySelector('img');
+   function finish(){
+     if(ticket!==generation)return;
+     if(automatic&&!active()){target=current;return}
+     if(!img.naturalWidth){
+       failed.add(i);
+       target=current;
+       schedule();
+       return;
+     }
+     failed.delete(i);
+     for(const el of frames){
+       if(!el)continue;
+       el.classList.remove('entering','leaving','selected');
+     }
+     const outgoing=frames[current];
+     strip.dataset.travel=step>0?'left':'right';
+     if(!reduced.matches)outgoing.classList.add('leaving');
+     incoming.classList.add('selected');
+     if(!reduced.matches)incoming.classList.add('entering');
+     current=i;
+     direction=step;
+     buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===current)));
+     schedule();
+   }
+   if(img.complete){finish();return}
+   img.onload=img.onerror=finish;
+   // A stalled request must never leave a blank image or stop the loop.
+   timer=setTimeout(()=>{
+     if(ticket!==generation)return;
+     generation++; failed.add(i); target=current; schedule();
+   },8000);
+ }
+ function stepBy(delta){show((target+delta+names.length)%names.length,delta)}
+ function setPaused(value){
+   paused=value;
+   toggle.dataset.paused=String(value);
+   const labels=value
+     ? {en:'Play slideshow',es:'Reproducir fotos',hy:'Սկսել սահիկաշարը'}
+     : {en:'Pause slideshow',es:'Pausar fotos',hy:'Դադարեցնել սահիկաշարը'};
+   for(const key of Object.keys(labels))toggle.dataset['a'+key]=labels[key];
+   toggle.setAttribute('aria-label',labels[document.documentElement.lang]||labels.en);
+   schedule();
+ }
+ toggle.addEventListener('click',()=>setPaused(!paused));
+ buttons.forEach((b,i)=>b.addEventListener('click',()=>show(i,i>current?1:-1)));
+ controls.querySelectorAll('[data-slide]').forEach(b=>b.addEventListener('click',()=>stepBy(+b.dataset.slide)));
+ controls.addEventListener('keydown',e=>{
+   if(!['ArrowRight','ArrowLeft'].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey)return;
+   e.preventDefault();
+   stepBy(e.key==='ArrowRight'?1:-1);
+   if(e.target.hasAttribute('data-shot'))buttons[target].focus({preventScroll:true});
+ });
+ controls.addEventListener('focusin',e=>{
+   if(e.target!==toggle && e.target.matches(':focus-visible') && !paused)setPaused(true);
+ });
+ swipe(root,stepBy);
+ document.addEventListener('visibilitychange',schedule);
+ document.querySelectorAll('dialog').forEach(d=>d.addEventListener('toggle',schedule));
+ reduced.addEventListener?.('change',e=>{if(e.matches)setPaused(true)});
+ if('IntersectionObserver' in window){
+   new IntersectionObserver(([entry])=>{
+     visible=entry.isIntersecting;
+     schedule();
+   }).observe(strip);
+ }
+ setPaused(paused);
+ toggle.hidden=false;
+}
+setupTour(document.querySelector('.cover'));
+swipe($('#bigphoto'),d=>showPhoto(photo+d));
 all('[data-close]').forEach(el=>el.onclick=()=>el.closest('dialog').close());
 all('dialog').forEach(d=>d.addEventListener('click',e=>{
  const r=d.getBoundingClientRect();
@@ -206,7 +316,7 @@ $('#leave-menu').onclick=()=>catalog.classList.remove('browsing');
 window.addEventListener('hashchange',()=>{
  if(location.hash==='#full-menu'&&!catalog.classList.contains('browsing'))revealMenu('all',false);
 });
-all('[data-occasion]').forEach(el=>el.onclick=()=>{field('event').value=el.dataset.occasion;refreshDraft()});
+all('[data-occasion]').forEach(el=>el.onclick=()=>{field('event').value=el.dataset.occasion;field('event').dispatchEvent(new Event('change',{bubbles:true}))});
 
 
 let flexibleEnd=field('end').value;
@@ -229,7 +339,20 @@ function serviceChange(){
   t('Times are optional. An earlier end time means the next day.','Las horas son opcionales. Si el fin es más temprano, será al día siguiente.','Ժամերը պարտադիր չեն։ Ավելի վաղ ավարտի ժամը նշանակում է հաջորդ օր։');
  $('#timing').textContent=t('Los Angeles time. ','Hora de Los Ángeles. ','Լոս Անջելեսի ժամանակով։ ')+(nextDay?t('Your service ends the next day.','El servicio termina al día siguiente.','Սպասարկումն ավարտվում է հաջորդ օրը։'):timing);
  validate();
+ const pick=$('#duration-pick');
+ if(pick){
+  pick.hidden=false;
+  const label=field('service').selectedOptions[0].textContent;
+  all('[data-hours]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.hours===value)));
+  $('#slot-help').textContent=value?label+' · '+t('Added to your quote request','En tu solicitud de cotización','Ավելացվել է գնառաջարկի հարցմանը'):
+    t('Choose a duration to include in your quote request.','Elige la duración para incluirla en tu solicitud.','Ընտրեք տևողությունը՝ գնառաջարկի հարցմանը ավելացնելու համար։');
+ }
 }
+all('[data-hours]').forEach(el=>el.addEventListener('click',()=>{
+ const service=field('service');
+ service.value=service.value===el.dataset.hours?'':el.dataset.hours;
+ service.dispatchEvent(new Event('change',{bubbles:true}));
+}));
 for(const name of ['start','end','service']){
  field(name).addEventListener('input',serviceChange);
  field(name).addEventListener('change',serviceChange);
@@ -257,7 +380,7 @@ function buildDraft(){
  if(!requestId)requestId='DD-'+laDate().replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
  const add=(eng,spa,value)=>{if(value)lines.push((es?spa:eng)+': '+value)};
  add('Request ID','Solicitud',requestId);add('Name','Nombre',val('name'));
- add('Event type','Evento',field('event').selectedOptions[0].textContent);
+ if(val('event'))add('Event type','Evento',field('event').selectedOptions[0].textContent);
  add('Date','Fecha',val('date'));add('Guests','Invitados',val('guests'));add('Location','Ciudad',val('location'));
  const service=field('service').selectedOptions[0];
  add('Service','Servicio',t('On-site cooking — ','Cocina en el evento — ','On-site cooking — ')+(lang===2?service.dataset.en:service.textContent));
