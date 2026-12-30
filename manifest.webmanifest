@@ -9,10 +9,28 @@
   "theme_color": "#180e0a",
   "icons": [
     {
-      "src": "/fiesta/icon.png",
-      "sizes": "128x128",
+      "src": "/fiesta/daniel-96.png",
+      "sizes": "96x96",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/fiesta/daniel-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/fiesta/daniel-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/fiesta/daniel-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "shortcuts": [

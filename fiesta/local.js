@@ -7,10 +7,11 @@ function toggle(trigger,open) {
  if(trigger===language) $('#languages').hidden=!open;
  else $('#navlinks').classList.toggle('visible',open);
 }
-[language,burger].forEach(b=>b.onclick=()=>{
+[language,burger].forEach(b=>b.onclick=e=>{
  const open=b.getAttribute('aria-expanded')==='false';
  toggle(b===language?burger:language,false);
  toggle(b,open);
+ if(open&&b===burger&&e.detail===0)$('#navlinks a').focus({preventScroll:true});
 });
 document.addEventListener('click',e=>{
  if(!e.target.closest('.languages'))toggle(language,false);

@@ -17,10 +17,11 @@ function toggle(trigger,open) {
  if(trigger===language) $('#languages').hidden=!open;
  else $('#navlinks').classList.toggle('visible',open);
 }
-[language,burger].forEach(b=>b.onclick=()=>{
+[language,burger].forEach(b=>b.onclick=e=>{
  const open=b.getAttribute('aria-expanded')==='false';
  toggle(b===language?burger:language,false);
  toggle(b,open);
+ if(open&&b===burger&&e.detail===0)$('#navlinks a').focus({preventScroll:true});
 });
 document.addEventListener('click',e=>{
  if(!e.target.closest('.languages'))toggle(language,false);
@@ -262,6 +263,12 @@ function filterMenu(){
 function updateChosen(){
  if(!selected.size)reviewOnly=false;
  $('#qty').textContent=selected.size?'('+selected.size+')':'';
+ all('[data-menu-count]').forEach(el=>{
+  el.hidden=!selected.size;
+  el.textContent=selected.size||'';
+ });
+ const summary=$('.picks-summary');
+ if(summary)summary.hidden=!selected.size;
  const chosen=$('#chosen');chosen.textContent='';
  for(const key of selected) {
   const name=food(key)[lang];
